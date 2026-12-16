@@ -25,12 +25,4 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:5173
 
-## Screenshots
-
-![Home](screenshots/home.png)
-
-## Author
-
-Your Name
