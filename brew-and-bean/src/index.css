@@ -1,0 +1,27 @@
+:root {
+  --green: #00704a;
+  --dark: #1e3932;
+  --cream: #f2f0eb;
+  --gold: #cba258;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: "Segoe UI", system-ui, sans-serif;
+  background: var(--cream);
+  color: #222;
+}
+
+a {
+  text-decoration: none;
+  color: inherit;
+}
