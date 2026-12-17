@@ -12,6 +12,7 @@ import InstallBanner from "./components/InstallBanner";
 import Toast from "./components/Toast";
 import OrderHistory from "./components/OrderHistory";
 import CustomizeModal from "./components/CustomizeModal";
+import CheckoutModal from "./components/CheckoutModal";
 import useScrollReveal from "./hooks/useScrollReveal";
 import useAccount from "./hooks/useAccount";
 import useOrders from "./hooks/useOrders";
@@ -84,6 +85,7 @@ export default function App() {
   const [theme, setTheme] = useState(getInitialTheme);
   const [cartOpen, setCartOpen] = useState(false);
   const [bill, setBill] = useState(null);
+  const [checkingOut, setCheckingOut] = useState(false); // dine-in / takeaway / pickup popup
   const [toasts, setToasts] = useState([]);
   const toastId = useRef(0);
   const [customizing, setCustomizing] = useState(null); // drink in the popup
@@ -198,8 +200,14 @@ export default function App() {
 
   const summary = summarizeOrder(cart, account, rewardId);
 
-  // Generate the bill, update the stars, then empty the cart
-  const handleCheckout = () => {
+  // "Checkout" in the cart: first ask how the customer wants the order
+  const openCheckout = () => {
+    if (cart.length === 0) return;
+    setCheckingOut(true);
+  };
+
+  // Called by the popup: generate the bill, update the stars, then empty the cart
+  const placeOrder = (fulfillment) => {
     if (cart.length === 0) return;
 
     const now = new Date();
@@ -210,6 +218,7 @@ export default function App() {
       id: "BB" + String(now.getTime()).slice(-8),
       date: now.toISOString(),
       customer: account?.name || "Guest",
+      fulfillment, // { type, table, when, asap, readyBy }
       items: cart.map((p) => ({
         key: p.key,
         name: p.name,
@@ -229,6 +238,7 @@ export default function App() {
     recordOrder(totals);
     setRewardId("");
     clearCart();
+    setCheckingOut(false);
     setCartOpen(false);
     showToast(
       totals.starsEarned > 0
@@ -322,7 +332,7 @@ export default function App() {
         onClose={() => setCartOpen(false)}
         onChangeQty={changeQty}
         onClear={handleClearCart}
-        onCheckout={handleCheckout}
+        onCheckout={openCheckout}
         account={account}
         summary={summary}
         rewardId={rewardId}
@@ -338,6 +348,14 @@ export default function App() {
           item={customizing}
           onClose={closeCustomize}
           onConfirm={confirmCustomize}
+        />
+      )}
+      {checkingOut && (
+        <CheckoutModal
+          total={summary.total}
+          itemCount={cartCount}
+          onClose={() => setCheckingOut(false)}
+          onConfirm={placeOrder}
         />
       )}
       <Bill order={bill} onClose={() => setBill(null)} />

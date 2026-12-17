@@ -1,4 +1,6 @@
 import "./OrderHistory.css";
+import "./Checkout.css";
+import { serviceSummary } from "../data/fulfillment";
 
 const formatDate = (iso) =>
   new Date(iso).toLocaleString("en-IN", {
@@ -40,12 +42,19 @@ export default function OrderHistory({ orders, account, onOpen, onBrowse, onSign
         </div>
       ) : (
         <ul className="orders-list">
-          {orders.map((o) => (
+          {orders.map((o) => {
+            const service = serviceSummary(o.fulfillment, o.date);
+            return (
             <li className="order-card" key={o.id}>
               <div className="order-top">
                 <strong>{o.id}</strong>
                 <span>{formatDate(o.date)}</span>
               </div>
+              {service && (
+                <p className="order-service">
+                  {service.icon} {service.title} · {service.detail}
+                </p>
+              )}
               <p className="order-items">
                 {o.items.map((p) => `${p.qty} × ${p.name}`).join(", ")}
               </p>
@@ -59,7 +68,8 @@ export default function OrderHistory({ orders, account, onOpen, onBrowse, onSign
                 </button>
               </div>
             </li>
-          ))}
+            );
+          })}
         </ul>
       )}
     </main>

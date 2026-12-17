@@ -1,4 +1,6 @@
 import "./Bill.css";
+import "./Checkout.css";
+import { serviceSummary } from "../data/fulfillment";
 
 const CURRENCY = ""; // set to "₹" if you want a currency symbol on the bill
 
@@ -8,6 +10,7 @@ export default function Bill({ order, onClose }) {
   if (!order) return null;
 
   const { subtotal, discount, tax, total } = order;
+  const service = serviceSummary(order.fulfillment, order.date);
   const totalItems = order.items.reduce((sum, p) => sum + p.qty, 0);
 
   const d = new Date(order.date);
@@ -42,6 +45,17 @@ export default function Bill({ order, onClose }) {
             <div><span>Time</span><strong>{timeText}</strong></div>
             <div><span>Customer</span><strong>{order.customer}</strong></div>
           </div>
+
+          {/* Dine-in table / takeaway / pickup time (old bills don't have this) */}
+          {service && (
+            <div className="r-service">
+              <span className="r-service-icon">{service.icon}</span>
+              <div>
+                <strong>{service.title}</strong>
+                <span className="r-service-detail">{service.detail}</span>
+              </div>
+            </div>
+          )}
 
           <div className="r-dash" />
 

@@ -1,0 +1,268 @@
+/* =====================================================
+   CHECKOUT POPUP (dine-in / takeaway / pickup)
+   + the service box on the bill + the line in My Orders
+   ===================================================== */
+
+/* ---------- Overlay and sheet ---------- */
+.co-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 390; /* above the cart (300), below the bill (400) and messages (500) */
+  background: rgba(14, 28, 24, 0.62);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  animation: coFade 0.25s ease;
+}
+@keyframes coFade {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+@keyframes coUp {
+  from { opacity: 0; transform: translateY(40px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.co-sheet {
+  width: 100%;
+  max-width: 540px;
+  max-height: min(92vh, 780px);
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  color: #222;
+  border-radius: 28px;
+  overflow: hidden;
+  box-shadow: 0 30px 70px rgba(0, 0, 0, 0.4);
+  animation: coUp 0.35s ease;
+}
+
+/* ---------- Header ---------- */
+.co-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 22px 22px 12px;
+}
+.co-head h3 { font-size: 1.3rem; line-height: 1.25; color: var(--dark); }
+.co-head p { margin-top: 3px; font-size: 0.88rem; color: #777; }
+.co-close {
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  border: none;
+  border-radius: 50%;
+  background: #f0eee8;
+  color: #555;
+  font-size: 1rem;
+  cursor: pointer;
+}
+.co-close:hover { background: var(--green); color: #fff; }
+
+/* ---------- Body ---------- */
+.co-body { overflow-y: auto; padding: 6px 22px 16px; }
+
+.co-types { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.co-type {
+  padding: 14px 8px 12px;
+  border: 2px solid #e6e3da;
+  border-radius: 18px;
+  background: #faf9f6;
+  color: inherit;
+  font-family: inherit;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.co-type:hover { border-color: var(--green); }
+.co-type .ico { display: block; font-size: 1.7rem; line-height: 1.1; }
+.co-type strong { display: block; margin-top: 6px; font-size: 0.95rem; color: var(--dark); }
+.co-type .sub { display: block; margin-top: 3px; font-size: 0.7rem; line-height: 1.3; color: #888; }
+.co-type.on {
+  border-color: var(--green);
+  background: #eaf6f0;
+  box-shadow: 0 0 0 3px rgba(0, 112, 74, 0.12);
+}
+
+.co-panel { margin-top: 22px; animation: coFade 0.25s ease; }
+.co-panel h4 {
+  margin-bottom: 10px;
+  font-size: 0.8rem;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: #777;
+}
+
+/* tables */
+.co-tables { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.co-table {
+  padding: 12px 0 9px;
+  border: 2px solid #e6e3da;
+  border-radius: 14px;
+  background: #faf9f6;
+  color: var(--dark);
+  font-family: inherit;
+  font-size: 1.15rem;
+  font-weight: 800;
+  line-height: 1.1;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.co-table small { display: block; margin-top: 2px; font-size: 0.6rem; font-weight: 700; letter-spacing: 1px; color: #999; }
+.co-table:hover { border-color: var(--green); }
+.co-table.on { background: var(--green); border-color: var(--green); color: #fff; }
+.co-table.on small { color: #d8f3e6; }
+
+/* pickup times */
+.co-slots { display: flex; flex-wrap: wrap; gap: 8px; }
+.co-slot {
+  padding: 9px 15px;
+  border: 2px solid #e0dccf;
+  border-radius: 50px;
+  background: #fff;
+  color: #444;
+  font-family: inherit;
+  font-size: 0.86rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.co-slot small { display: block; font-size: 0.64rem; font-weight: 600; color: #888; }
+.co-slot:hover { border-color: var(--green); color: var(--green); }
+.co-slot.on { background: var(--green); border-color: var(--green); color: #fff; }
+.co-slot.on small { color: #d8f3e6; }
+
+/* messages */
+.co-info {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: #f4f1e8;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: #555;
+}
+.co-info > span { font-size: 1.8rem; }
+.co-note {
+  margin-bottom: 12px;
+  padding: 11px 14px;
+  border-radius: 14px;
+  background: #f8f0d8;
+  color: #6a5a2c;
+  font-size: 0.85rem;
+  line-height: 1.45;
+}
+.co-error {
+  margin-top: 16px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: #fdecea;
+  color: #b3261e;
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+.co-hint { margin-top: 16px; text-align: center; font-size: 0.82rem; color: #888; }
+
+/* ---------- Footer ---------- */
+.co-foot {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 22px calc(18px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid #eee9dd;
+}
+.co-total { display: flex; flex-direction: column; line-height: 1.2; }
+.co-total span { font-size: 0.74rem; color: #888; }
+.co-total strong { font-size: 1.3rem; color: var(--dark); }
+.co-confirm {
+  flex: 1;
+  padding: 14px 18px;
+  border: none;
+  border-radius: 50px;
+  background: var(--green);
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 10px 22px rgba(0, 112, 74, 0.3);
+  transition: all 0.2s;
+}
+.co-confirm:hover:not(:disabled) { background: #005a3c; transform: translateY(-2px); }
+.co-confirm:disabled { background: #b9c9c1; box-shadow: none; cursor: not-allowed; }
+
+/* ---------- Bill: service box ---------- */
+.r-service {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 14px;
+  padding: 10px 12px;
+  border: 2px solid #1e3932;
+  border-radius: 10px;
+}
+.r-service-icon { font-size: 1.6rem; line-height: 1; }
+.r-service strong {
+  display: block;
+  font-size: 0.95rem;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: #1e3932;
+}
+.r-service-detail { display: block; margin-top: 2px; font-size: 0.85rem; color: #444; }
+
+/* ---------- My Orders: service line ---------- */
+.order-service { margin: 6px 0 2px; font-size: 0.85rem; font-weight: 700; color: var(--green); }
+
+/* ---------- Dark mode ---------- */
+[data-theme="dark"] .co-sheet { background: #14211d; color: #e4ece8; box-shadow: 0 30px 70px rgba(0, 0, 0, 0.7); }
+[data-theme="dark"] .co-head h3,
+[data-theme="dark"] .co-type strong,
+[data-theme="dark"] .co-table,
+[data-theme="dark"] .co-total strong { color: #f1f6f3; }
+[data-theme="dark"] .co-head p,
+[data-theme="dark"] .co-panel h4,
+[data-theme="dark"] .co-total span,
+[data-theme="dark"] .co-hint { color: #9bb0a7; }
+[data-theme="dark"] .co-close { background: #22322c; color: #cfe0d8; }
+[data-theme="dark"] .co-type,
+[data-theme="dark"] .co-table { background: #0e1815; border-color: #2a3b35; }
+[data-theme="dark"] .co-type .sub,
+[data-theme="dark"] .co-table small,
+[data-theme="dark"] .co-slot small { color: #8aa097; }
+[data-theme="dark"] .co-type.on { background: #183a2e; border-color: #3fbf8a; box-shadow: 0 0 0 3px rgba(63, 191, 138, 0.18); }
+[data-theme="dark"] .co-table.on { background: var(--green); border-color: var(--green); }
+[data-theme="dark"] .co-table.on small,
+[data-theme="dark"] .co-slot.on small { color: #d8f3e6; }
+[data-theme="dark"] .co-slot { background: #0e1815; border-color: #2a3b35; color: #cfe0d8; }
+[data-theme="dark"] .co-slot:hover { border-color: #3fbf8a; color: #3fbf8a; }
+[data-theme="dark"] .co-slot.on { background: var(--green); border-color: var(--green); color: #fff; }
+[data-theme="dark"] .co-info { background: #0e1815; color: #b4c6be; }
+[data-theme="dark"] .co-note { background: #3d2f17; color: #f0d9a4; }
+[data-theme="dark"] .co-error { background: rgba(179, 38, 30, 0.22); color: #ffa39b; }
+[data-theme="dark"] .co-foot { border-top-color: #26362f; }
+[data-theme="dark"] .co-confirm:disabled { background: #2a3b35; color: #6f857b; }
+[data-theme="dark"] .order-service { color: #3fbf8a; }
+/* the receipt paper stays light in dark mode, so .r-service keeps its colors */
+
+/* ---------- Phones: slides up from the bottom ---------- */
+@media (max-width: 600px) {
+  .co-overlay { align-items: flex-end; padding: 0; }
+  .co-sheet { max-height: 92vh; border-radius: 28px 28px 0 0; }
+  .co-head { padding: 18px 16px 10px; }
+  .co-body { padding: 4px 16px 14px; }
+  .co-foot { padding-left: 16px; padding-right: 16px; }
+  .co-types { gap: 8px; }
+  .co-type { padding: 12px 4px 10px; }
+  .co-type .sub { font-size: 0.64rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .co-overlay, .co-sheet, .co-panel { animation: none; }
+}
