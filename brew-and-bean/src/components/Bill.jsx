@@ -102,6 +102,12 @@ export default function Bill({ order, onClose }) {
             {discount > 0 && (
               <div><span>{order.rewardLabel}</span><span>-{fmt(discount)}</span></div>
             )}
+            {order.couponDiscount > 0 && order.coupon && (
+              <div>
+                <span>Coupon {order.coupon.code} ({order.coupon.percent}%)</span>
+                <span>-{fmt(order.couponDiscount)}</span>
+              </div>
+            )}
             <div><span>GST ({order.taxRate * 100}%)</span><span>{fmt(tax)}</span></div>
             <div className="grand">
               <span>Total</span>

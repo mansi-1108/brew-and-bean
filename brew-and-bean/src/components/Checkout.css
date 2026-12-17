@@ -266,3 +266,111 @@
 @media (prefers-reduced-motion: reduce) {
   .co-overlay, .co-sheet, .co-panel { animation: none; }
 }
+
+/* =====================================================
+   COUPON CODE (inside the checkout popup)
+   ===================================================== */
+.co-coupon { margin-top: 24px; }
+.co-coupon h4 {
+  margin-bottom: 10px;
+  font-size: 0.8rem;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: #777;
+}
+.co-coupon-row { display: flex; gap: 10px; }
+.co-coupon-row input {
+  flex: 1;
+  min-width: 0;
+  padding: 12px 16px;
+  border: 2px solid #e1ddd2;
+  border-radius: 50px;
+  background: #faf9f6;
+  color: #222;
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.co-coupon-row input::placeholder { font-weight: 500; letter-spacing: 0; text-transform: none; color: #aaa; }
+.co-coupon-row input:focus {
+  border-color: var(--green);
+  box-shadow: 0 0 0 4px rgba(0, 112, 74, 0.12);
+}
+.co-apply {
+  padding: 0 22px;
+  border: none;
+  border-radius: 50px;
+  background: var(--dark);
+  color: #fff;
+  font-family: inherit;
+  font-weight: 800;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.co-apply:hover { background: var(--green); }
+
+.co-coupon-msg {
+  margin-top: 10px;
+  padding: 9px 14px;
+  border-radius: 12px;
+  background: #fdecea;
+  color: #b3261e;
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+.co-coupon-tip { margin-top: 10px; font-size: 0.8rem; color: #888; }
+.co-coupon-tip b { color: var(--green); letter-spacing: 0.5px; }
+
+.co-coupon-applied {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 2px dashed var(--green);
+  border-radius: 16px;
+  background: #eaf6f0;
+  animation: coFade 0.25s ease;
+}
+.co-coupon-icon { font-size: 1.5rem; }
+.co-coupon-applied > div { flex: 1; min-width: 0; }
+.co-coupon-applied strong { display: block; letter-spacing: 1px; color: var(--green); }
+.co-coupon-applied span:not(.co-coupon-icon) { display: block; margin-top: 2px; font-size: 0.8rem; color: #555; }
+.co-coupon-applied button {
+  border: none;
+  background: none;
+  color: #e0556b;
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 0.82rem;
+  cursor: pointer;
+  padding: 6px 8px;
+}
+.co-coupon-applied button:hover { text-decoration: underline; }
+
+.co-save { margin-top: 2px; font-size: 0.72rem; font-weight: 700; color: var(--green); }
+
+/* dark mode */
+[data-theme="dark"] .co-coupon h4 { color: #9bb0a7; }
+[data-theme="dark"] .co-coupon-row input { background: #0e1815; border-color: #2a3b35; color: #e4ece8; }
+[data-theme="dark"] .co-coupon-row input::placeholder { color: #6f857b; }
+[data-theme="dark"] .co-coupon-row input:focus { border-color: #3fbf8a; box-shadow: 0 0 0 4px rgba(63, 191, 138, 0.18); }
+[data-theme="dark"] .co-apply { background: var(--green); }
+[data-theme="dark"] .co-apply:hover { background: #3fbf8a; }
+[data-theme="dark"] .co-coupon-msg { background: rgba(179, 38, 30, 0.22); color: #ffa39b; }
+[data-theme="dark"] .co-coupon-tip { color: #9bb0a7; }
+[data-theme="dark"] .co-coupon-tip b { color: #3fbf8a; }
+[data-theme="dark"] .co-coupon-applied { background: #183a2e; border-color: #3fbf8a; }
+[data-theme="dark"] .co-coupon-applied strong,
+[data-theme="dark"] .co-save { color: #3fbf8a; }
+[data-theme="dark"] .co-coupon-applied span:not(.co-coupon-icon) { color: #b4c6be; }
+[data-theme="dark"] .co-coupon-applied button { color: #ff7a90; }
+
+/* iPhone zooms the page on inputs smaller than 16px */
+@media (max-width: 600px) {
+  .co-coupon-row input { font-size: 16px; }
+}

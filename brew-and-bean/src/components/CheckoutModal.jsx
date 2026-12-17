@@ -24,7 +24,17 @@ const loadType = () => {
   }
 };
 
-export default function CheckoutModal({ total, itemCount, onClose, onConfirm }) {
+export default function CheckoutModal({
+  total,
+  itemCount,
+  couponDiscount = 0,
+  coupon = null,
+  couponProblem = "",
+  onApplyCoupon,
+  onRemoveCoupon,
+  onClose,
+  onConfirm,
+}) {
   const [type, setType] = useState(loadType);
   const [table, setTable] = useState(null);
   const [slots, setSlots] = useState(() => buildPickupSlots(new Date()));
@@ -34,6 +44,8 @@ export default function CheckoutModal({ total, itemCount, onClose, onConfirm }) 
     isOpenAt(new Date()) ? "asap" : buildPickupSlots(new Date())[0] || null
   );
   const [error, setError] = useState("");
+  const [code, setCode] = useState(""); // coupon being typed
+  const [couponMsg, setCouponMsg] = useState("");
 
   // Esc closes the popup and the page behind it does not scroll
   useEffect(() => {
@@ -61,6 +73,16 @@ export default function CheckoutModal({ total, itemCount, onClose, onConfirm }) 
       : type === "pickup" && pickup === null
       ? "Choose a pickup time to continue"
       : "";
+
+  const submitCoupon = () => {
+    const result = onApplyCoupon(code);
+    if (result.ok) {
+      setCode("");
+      setCouponMsg("");
+    } else {
+      setCouponMsg(result.message);
+    }
+  };
 
   const confirm = () => {
     if (!ready) return;
@@ -247,6 +269,63 @@ export default function CheckoutModal({ total, itemCount, onClose, onConfirm }) 
             </div>
           )}
 
+          {/* Coupon */}
+          <div className="co-coupon">
+            <h4>Coupon code</h4>
+
+            {coupon ? (
+              <div className="co-coupon-applied">
+                <span className="co-coupon-icon">🏷️</span>
+                <div>
+                  <strong>{coupon.code}</strong>
+                  <span>
+                    {coupon.label}
+                    {couponDiscount > 0 && ` · you save ${couponDiscount.toFixed(2)}`}
+                  </span>
+                </div>
+                <button type="button" onClick={onRemoveCoupon}>
+                  Remove
+                </button>
+              </div>
+            ) : (
+              <>
+                <div className="co-coupon-row">
+                  <input
+                    type="text"
+                    value={code}
+                    placeholder="Enter code"
+                    aria-label="Coupon code"
+                    autoCapitalize="characters"
+                    autoComplete="off"
+                    spellCheck={false}
+                    onChange={(e) => {
+                      setCode(e.target.value.toUpperCase());
+                      setCouponMsg("");
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        e.preventDefault();
+                        submitCoupon();
+                      }
+                    }}
+                  />
+                  <button type="button" className="co-apply" onClick={submitCoupon}>
+                    Apply
+                  </button>
+                </div>
+
+                {(couponMsg || couponProblem) && (
+                  <p className="co-coupon-msg" role="alert">
+                    {couponMsg || couponProblem}
+                  </p>
+                )}
+                <p className="co-coupon-tip">
+                  Try <b>WELCOME10</b> for 10% off your bill.
+                </p>
+              </>
+            )}
+          </div>
+
           {error && <p className="co-error">⚠️ {error}</p>}
           {hint && <p className="co-hint">{hint}</p>}
         </div>
@@ -255,6 +334,9 @@ export default function CheckoutModal({ total, itemCount, onClose, onConfirm }) 
           <div className="co-total">
             <span>Total</span>
             <strong>{Number(total).toFixed(2)}</strong>
+            {couponDiscount > 0 && (
+              <small className="co-save">You save {couponDiscount.toFixed(2)}</small>
+            )}
           </div>
           <button
             type="button"

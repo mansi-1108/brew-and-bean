@@ -17,6 +17,7 @@ import useScrollReveal from "./hooks/useScrollReveal";
 import useAccount from "./hooks/useAccount";
 import useOrders from "./hooks/useOrders";
 import { summarizeOrder, TAX_RATE } from "./data/rewards";
+import { checkCoupon, applyCoupon } from "./data/coupons";
 import { MENU } from "./data/menu";
 import {
   isCustomizable,
@@ -80,6 +81,7 @@ export default function App() {
   const { account, accountId, signIn, signOut, recordOrder } = useAccount();
   const { orders, addOrder } = useOrders(accountId);
   const [rewardId, setRewardId] = useState(""); // reward picked in the cart
+  const [couponCode, setCouponCode] = useState(""); // coupon typed at checkout
   const [cart, setCart] = useState(loadCart);
   const [favorites, setFavorites] = useState(loadFavs);
   const [theme, setTheme] = useState(getInitialTheme);
@@ -200,6 +202,32 @@ export default function App() {
 
   const summary = summarizeOrder(cart, account, rewardId);
 
+  // Coupon: checked again on every change, so it drops out by itself if the
+  // cart no longer qualifies (for example fewer items than the code needs)
+  const couponCheck = couponCode
+    ? checkCoupon(couponCode, { itemCount: cartCount, orderCount: orders.length })
+    : null;
+  const coupon = couponCheck && couponCheck.ok ? couponCheck.coupon : null;
+  const finalTotals = applyCoupon(summary, coupon, TAX_RATE);
+
+  // "Apply" in the checkout popup. Returns the result so the popup can show errors.
+  const applyCouponCode = (code) => {
+    const result = checkCoupon(code, {
+      itemCount: cartCount,
+      orderCount: orders.length,
+    });
+    if (result.ok) {
+      setCouponCode(result.coupon.code);
+      showToast(`Coupon ${result.coupon.code} applied`, "🏷️");
+    }
+    return result;
+  };
+
+  const removeCoupon = () => {
+    setCouponCode("");
+    showToast("Coupon removed", "🏷️");
+  };
+
   // "Checkout" in the cart: first ask how the customer wants the order
   const openCheckout = () => {
     if (cart.length === 0) return;
@@ -211,7 +239,11 @@ export default function App() {
     if (cart.length === 0) return;
 
     const now = new Date();
-    const totals = summarizeOrder(cart, account, rewardId, now);
+    const totals = applyCoupon(
+      summarizeOrder(cart, account, rewardId, now),
+      coupon,
+      TAX_RATE
+    );
 
     // A frozen copy of the bill: later price changes won't alter old bills
     const order = {
@@ -237,6 +269,7 @@ export default function App() {
     addOrder(order);
     recordOrder(totals);
     setRewardId("");
+    setCouponCode("");
     clearCart();
     setCheckingOut(false);
     setCartOpen(false);
@@ -352,7 +385,12 @@ export default function App() {
       )}
       {checkingOut && (
         <CheckoutModal
-          total={summary.total}
+          total={finalTotals.total}
+          couponDiscount={finalTotals.couponDiscount}
+          coupon={coupon}
+          couponProblem={couponCheck && !couponCheck.ok ? couponCheck.message : ""}
+          onApplyCoupon={applyCouponCode}
+          onRemoveCoupon={removeCoupon}
           itemCount={cartCount}
           onClose={() => setCheckingOut(false)}
           onConfirm={placeOrder}
