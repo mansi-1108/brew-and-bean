@@ -12,6 +12,8 @@ import InstallBanner from "./components/InstallBanner";
 import Toast from "./components/Toast";
 import CustomizeModal from "./components/CustomizeModal";
 import useScrollReveal from "./hooks/useScrollReveal";
+import useAccount from "./hooks/useAccount";
+import { summarizeOrder } from "./data/rewards";
 import { MENU } from "./data/menu";
 import { isCustomizable, cleanOptions, makeLine } from "./data/options";
 
@@ -67,7 +69,8 @@ const getInitialTheme = () => {
 export default function App() {
   const [view, setView] = useState("home"); // "home" | "login"
   const [authMode, setAuthMode] = useState("signin");
-  const [user, setUser] = useState(null);
+  const { account, signIn, signOut, recordOrder } = useAccount();
+  const [rewardId, setRewardId] = useState(""); // reward picked in the cart
   const [cart, setCart] = useState(loadCart);
   const [favorites, setFavorites] = useState(loadFavs);
   const [theme, setTheme] = useState(getInitialTheme);
@@ -185,20 +188,36 @@ export default function App() {
 
   const cartCount = cart.reduce((sum, p) => sum + p.qty, 0);
 
-  // Generate the bill, then empty the cart
+  const summary = summarizeOrder(cart, account, rewardId);
+
+  // Generate the bill, update the stars, then empty the cart
   const handleCheckout = () => {
     if (cart.length === 0) return;
 
+    const now = new Date();
+    const totals = summarizeOrder(cart, account, rewardId, now);
+
     setBill({
       id: "BB" + Math.floor(10000 + Math.random() * 90000),
-      date: new Date().toISOString(),
-      customer: user || "Guest",
+      date: now.toISOString(),
+      customer: account?.name || "Guest",
       items: cart.map((p) => ({ ...p })), // snapshot of the cart
+      ...totals,
+      starsBalance: account
+        ? account.stars - totals.starsSpent + totals.starsEarned
+        : null,
     });
 
+    recordOrder(totals);
+    setRewardId("");
     clearCart();
     setCartOpen(false);
-    showToast("Order placed! Your bill is ready", "🧾");
+    showToast(
+      totals.starsEarned > 0
+        ? `Order placed! You earned ${totals.starsEarned} stars`
+        : "Order placed! Your bill is ready",
+      totals.starsEarned > 0 ? "⭐" : "🧾"
+    );
   };
 
   const openLogin = (mode) => {
@@ -217,8 +236,9 @@ export default function App() {
       <Login
         initialMode={authMode}
         onBack={goHome}
-        onLogin={(name) => {
-          setUser(name);
+        onLogin={(details) => {
+          const name = signIn(details);
+          setRewardId("");
           goHome();
           showToast(`Welcome, ${name}!`, "👋");
         }}
@@ -233,9 +253,10 @@ export default function App() {
         onCartClick={() => setCartOpen(true)}
         onSignIn={() => openLogin("signin")}
         onHome={goHome}
-        user={user}
+        user={account?.name}
         onSignOut={() => {
-          setUser(null);
+          signOut();
+          setRewardId("");
           showToast("Signed out", "👋");
         }}
         theme={theme}
@@ -247,7 +268,7 @@ export default function App() {
         favorites={favorites}
         onToggleFav={toggleFav}
       />
-      <Rewards user={user} onJoin={() => openLogin("signup")} />
+      <Rewards account={account} onJoin={() => openLogin("signup")} />
       <About />
       <Footer />
       <CartDrawer
@@ -257,6 +278,14 @@ export default function App() {
         onChangeQty={changeQty}
         onClear={handleClearCart}
         onCheckout={handleCheckout}
+        account={account}
+        summary={summary}
+        rewardId={rewardId}
+        onPickReward={setRewardId}
+        onSignIn={() => {
+          setCartOpen(false);
+          openLogin("signin");
+        }}
       />
       {customizing && (
         <CustomizeModal

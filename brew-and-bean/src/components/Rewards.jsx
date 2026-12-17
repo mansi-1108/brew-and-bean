@@ -1,4 +1,7 @@
 import { useState } from "react";
+import StarProgress from "./StarProgress";
+import { REWARDS, STARS_PER_100, isUnlocked } from "../data/rewards";
+import "./Rewards.css";
 
 const PERKS = [
   {
@@ -6,9 +9,9 @@ const PERKS = [
     title: "Earn Stars",
     text: "Get stars on every purchase.",
     more: [
-      "Earn 2 stars for every purchase",
-      "Bonus stars on double-star days",
-      "Stars never expire while you're active",
+      `Earn ${STARS_PER_100} stars for every 100 spent`,
+      "Double stars every Wednesday",
+      "Your stars don't expire",
     ],
   },
   {
@@ -16,9 +19,9 @@ const PERKS = [
     title: "Free Treats",
     text: "Redeem stars for drinks and food.",
     more: [
-      "25 stars: add an extra espresso shot",
-      "50 stars: a free brewed coffee",
-      "150 stars: a handcrafted drink or bakery item",
+      "25 stars: a free extra espresso shot",
+      "50 stars: a free black coffee",
+      "150 stars: any drink or bakery item",
     ],
   },
   {
@@ -33,10 +36,11 @@ const PERKS = [
   },
 ];
 
-export default function Rewards({ user, onJoin }) {
+export default function Rewards({ account, onJoin }) {
   const [open, setOpen] = useState(null);
 
   const toggle = (title) => setOpen(open === title ? null : title);
+  const ready = REWARDS.filter((r) => isUnlocked(r, account));
 
   return (
     <section className="rewards" id="rewards">
@@ -70,9 +74,20 @@ export default function Rewards({ user, onJoin }) {
         ))}
       </div>
 
-      {user ? (
-        <div className="member-badge">
-          ✓ You're a member, welcome {user}! Your first drink is on us ☕
+      {account ? (
+        <div className="member-card">
+          <h3>Welcome, {account.name}!</h3>
+          <StarProgress stars={account.stars} />
+          {ready.length > 0 && (
+            <>
+              <ul className="ready-list">
+                {ready.map((r) => (
+                  <li key={r.id}>✓ {r.label}</li>
+                ))}
+              </ul>
+              <p className="member-note">Choose your reward in the cart.</p>
+            </>
+          )}
         </div>
       ) : (
         <button className="btn btn-gold" onClick={onJoin}>

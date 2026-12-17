@@ -1,7 +1,24 @@
 import { describeOptions } from "../data/options";
+import { REWARDS, isUnlocked } from "../data/rewards";
+import StarProgress from "./StarProgress";
 
-export default function CartDrawer({ open, cart, onClose, onChangeQty, onClear, onCheckout }) {
-  const subtotal = cart.reduce((sum, p) => sum + p.price * p.qty, 0);
+export default function CartDrawer({
+  open,
+  cart,
+  onClose,
+  onChangeQty,
+  onClear,
+  onCheckout,
+  account,
+  summary,
+  rewardId,
+  onPickReward,
+  onSignIn,
+}) {
+  // rewards that are unlocked AND can be used on what is in the cart
+  const usable = REWARDS.filter(
+    (r) => isUnlocked(r, account) && r.discount(cart) > 0
+  );
 
   return (
     <>
@@ -40,9 +57,54 @@ export default function CartDrawer({ open, cart, onClose, onChangeQty, onClear, 
 
         {cart.length > 0 && (
           <div className="drawer-foot">
+            {account ? (
+              <div className="cart-rewards">
+                <StarProgress stars={account.stars} />
+                {usable.length > 0 && (
+                  <label className="reward-pick">
+                    Use a reward
+                    <select
+                      value={summary.rewardId ?? ""}
+                      onChange={(e) => onPickReward(e.target.value)}
+                    >
+                      <option value="">No reward</option>
+                      {usable.map((r) => (
+                        <option key={r.id} value={r.id}>
+                          {r.label}
+                          {r.stars > 0 ? ` (${r.stars} stars)` : ""}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                )}
+                <p className="cart-hint">
+                  This order earns ⭐ {summary.starsEarned}
+                </p>
+              </div>
+            ) : (
+              <p className="cart-hint cart-rewards">
+                <button type="button" className="link-btn" onClick={onSignIn}>
+                  Sign in
+                </button>{" "}
+                to earn stars on this order.
+              </p>
+            )}
+
+            {summary.discount > 0 && (
+              <>
+                <div className="cart-line">
+                  <span>Items</span>
+                  <span>{summary.subtotal.toFixed(2)}</span>
+                </div>
+                <div className="cart-line discount">
+                  <span>Reward</span>
+                  <span>−{summary.discount.toFixed(2)}</span>
+                </div>
+              </>
+            )}
             <div className="total">
               <span>Subtotal</span>
-              <strong>{subtotal.toFixed(2)}</strong>
+              <strong>{(summary.subtotal - summary.discount).toFixed(2)}</strong>
             </div>
             <button className="btn btn-green full" onClick={onCheckout}>
               Checkout & get bill

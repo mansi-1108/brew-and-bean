@@ -37,7 +37,12 @@ export default function Login({ onBack, onLogin, initialMode = "signin" }) {
     }
 
     setError("");
-    onLogin(isSignup ? name.trim() : email.split("@")[0]);
+    onLogin({
+      name: isSignup ? name.trim() : email.split("@")[0],
+      email,
+      remember,
+      isSignup,
+    });
   };
 
   return (

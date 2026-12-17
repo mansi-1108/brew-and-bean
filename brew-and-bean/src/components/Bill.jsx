@@ -1,17 +1,15 @@
 import "./Bill.css";
 import { describeOptions } from "../data/options";
+import { TAX_RATE } from "../data/rewards";
 
 const CURRENCY = ""; // set to "₹" if you want a currency symbol on the bill
-const TAX_RATE = 0.05; // 5% GST, change as needed
 
 const fmt = (n) => `${CURRENCY}${n.toFixed(2)}`;
 
 export default function Bill({ order, onClose }) {
   if (!order) return null;
 
-  const subtotal = order.items.reduce((sum, p) => sum + p.price * p.qty, 0);
-  const tax = subtotal * TAX_RATE;
-  const total = subtotal + tax;
+  const { subtotal, discount, tax, total } = order;
   const totalItems = order.items.reduce((sum, p) => sum + p.qty, 0);
 
   const d = new Date(order.date);
@@ -89,6 +87,9 @@ export default function Bill({ order, onClose }) {
           <div className="r-totals">
             <div><span>Items</span><span>{totalItems}</span></div>
             <div><span>Subtotal</span><span>{fmt(subtotal)}</span></div>
+            {discount > 0 && (
+              <div><span>{order.rewardLabel}</span><span>-{fmt(discount)}</span></div>
+            )}
             <div><span>GST ({TAX_RATE * 100}%)</span><span>{fmt(tax)}</span></div>
             <div className="grand">
               <span>Total</span>
@@ -97,6 +98,19 @@ export default function Bill({ order, onClose }) {
           </div>
 
           <div className="r-dash" />
+
+          {order.starsBalance !== null && (
+            <>
+              <div className="r-totals">
+                {order.starsSpent > 0 && (
+                  <div><span>Stars used</span><span>-{order.starsSpent}</span></div>
+                )}
+                <div><span>Stars earned</span><span>+{order.starsEarned}</span></div>
+                <div><span>Star balance</span><strong>⭐ {order.starsBalance}</strong></div>
+              </div>
+              <div className="r-dash" />
+            </>
+          )}
 
           <div className="r-foot">
             <p>Thank you for your order! ☕</p>
