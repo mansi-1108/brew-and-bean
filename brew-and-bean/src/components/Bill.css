@@ -118,6 +118,8 @@
 
 /* ========== Print: show only the receipt ========== */
 @media print {
+  /* remove the page behind the bill, so no blank pages are printed */
+  body:has(.bill-overlay) #root > :not(.bill-overlay) { display: none !important; }
   body * { visibility: hidden; }
   .bill-print, .bill-print * { visibility: visible; }
   .bill-overlay {

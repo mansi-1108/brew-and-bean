@@ -1,6 +1,4 @@
 import "./Bill.css";
-import { describeOptions } from "../data/options";
-import { TAX_RATE } from "../data/rewards";
 
 const CURRENCY = ""; // set to "₹" if you want a currency symbol on the bill
 
@@ -62,9 +60,9 @@ export default function Bill({ order, onClose }) {
                 <tr key={p.key}>
                   <td className="left">
                     {p.name}
-                    {p.options && (
+                    {p.extras.length > 0 && (
                       <ul className="r-opts">
-                        {describeOptions(p.options).map((o) => (
+                        {p.extras.map((o) => (
                           <li key={o.label}>
                             {o.label}
                             {o.price > 0 && ` (+${fmt(o.price)})`}
@@ -90,7 +88,7 @@ export default function Bill({ order, onClose }) {
             {discount > 0 && (
               <div><span>{order.rewardLabel}</span><span>-{fmt(discount)}</span></div>
             )}
-            <div><span>GST ({TAX_RATE * 100}%)</span><span>{fmt(tax)}</span></div>
+            <div><span>GST ({order.taxRate * 100}%)</span><span>{fmt(tax)}</span></div>
             <div className="grand">
               <span>Total</span>
               <span>{fmt(total)}</span>

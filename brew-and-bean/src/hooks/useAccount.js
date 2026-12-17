@@ -83,5 +83,7 @@ export default function useAccount() {
     }));
   };
 
-  return { account, signIn, signOut, recordOrder };
+  const accountId = account ? email : null;
+
+  return { account, accountId, signIn, signOut, recordOrder };
 }

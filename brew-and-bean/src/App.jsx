@@ -10,12 +10,19 @@ import Login from "./components/Login";
 import Bill from "./components/Bill";
 import InstallBanner from "./components/InstallBanner";
 import Toast from "./components/Toast";
+import OrderHistory from "./components/OrderHistory";
 import CustomizeModal from "./components/CustomizeModal";
 import useScrollReveal from "./hooks/useScrollReveal";
 import useAccount from "./hooks/useAccount";
-import { summarizeOrder } from "./data/rewards";
+import useOrders from "./hooks/useOrders";
+import { summarizeOrder, TAX_RATE } from "./data/rewards";
 import { MENU } from "./data/menu";
-import { isCustomizable, cleanOptions, makeLine } from "./data/options";
+import {
+  isCustomizable,
+  cleanOptions,
+  makeLine,
+  describeOptions,
+} from "./data/options";
 
 const CART_KEY = "brewbean_cart";
 const FAV_KEY = "brewbean_favs";
@@ -67,9 +74,10 @@ const getInitialTheme = () => {
 };
 
 export default function App() {
-  const [view, setView] = useState("home"); // "home" | "login"
+  const [view, setView] = useState("home"); // "home" | "orders" | "login"
   const [authMode, setAuthMode] = useState("signin");
-  const { account, signIn, signOut, recordOrder } = useAccount();
+  const { account, accountId, signIn, signOut, recordOrder } = useAccount();
+  const { orders, addOrder } = useOrders(accountId);
   const [rewardId, setRewardId] = useState(""); // reward picked in the cart
   const [cart, setCart] = useState(loadCart);
   const [favorites, setFavorites] = useState(loadFavs);
@@ -197,17 +205,27 @@ export default function App() {
     const now = new Date();
     const totals = summarizeOrder(cart, account, rewardId, now);
 
-    setBill({
-      id: "BB" + Math.floor(10000 + Math.random() * 90000),
+    // A frozen copy of the bill: later price changes won't alter old bills
+    const order = {
+      id: "BB" + String(now.getTime()).slice(-8),
       date: now.toISOString(),
       customer: account?.name || "Guest",
-      items: cart.map((p) => ({ ...p })), // snapshot of the cart
+      items: cart.map((p) => ({
+        key: p.key,
+        name: p.name,
+        qty: p.qty,
+        price: p.price,
+        extras: describeOptions(p.options),
+      })),
+      taxRate: TAX_RATE,
       ...totals,
       starsBalance: account
         ? account.stars - totals.starsSpent + totals.starsEarned
         : null,
-    });
+    };
 
+    setBill(order);
+    addOrder(order);
     recordOrder(totals);
     setRewardId("");
     clearCart();
@@ -229,6 +247,18 @@ export default function App() {
   const goHome = () => {
     setView("home");
     window.scrollTo(0, 0);
+  };
+
+  const openOrders = () => {
+    setView("orders");
+    window.scrollTo(0, 0);
+  };
+
+  // Menu / Rewards links clicked while on the orders page
+  const goToSection = (id) => {
+    setView("home");
+    // wait for the home page to appear, then scroll
+    setTimeout(() => document.getElementById(id)?.scrollIntoView(), 50);
   };
 
   if (view === "login") {
@@ -253,6 +283,9 @@ export default function App() {
         onCartClick={() => setCartOpen(true)}
         onSignIn={() => openLogin("signin")}
         onHome={goHome}
+        view={view}
+        onOrders={openOrders}
+        onSection={goToSection}
         user={account?.name}
         onSignOut={() => {
           signOut();
@@ -262,15 +295,27 @@ export default function App() {
         theme={theme}
         onToggleTheme={toggleTheme}
       />
-      <Hero />
-      <Menu
-        onAdd={handleAdd}
-        favorites={favorites}
-        onToggleFav={toggleFav}
-      />
-      <Rewards account={account} onJoin={() => openLogin("signup")} />
-      <About />
-      <Footer />
+      {view === "orders" ? (
+        <OrderHistory
+          orders={orders}
+          account={account}
+          onOpen={setBill}
+          onBrowse={() => goToSection("menu")}
+          onSignIn={() => openLogin("signin")}
+        />
+      ) : (
+        <>
+          <Hero />
+          <Menu
+            onAdd={handleAdd}
+            favorites={favorites}
+            onToggleFav={toggleFav}
+          />
+          <Rewards account={account} onJoin={() => openLogin("signup")} />
+          <About />
+          <Footer />
+        </>
+      )}
       <CartDrawer
         open={cartOpen}
         cart={cart}

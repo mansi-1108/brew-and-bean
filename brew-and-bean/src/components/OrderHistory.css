@@ -1,0 +1,58 @@
+.orders {
+  max-width: 720px;
+  min-height: 80vh;
+  margin: 0 auto;
+  padding: 40px 16px 60px;
+  text-align: center;
+}
+.orders h2 { font-size: 2rem; color: var(--dark); }
+.orders-sub { color: #666; margin: 6px 0 22px; }
+.orders-note { margin-bottom: 18px; font-size: 0.88rem; color: #666; }
+.orders-note button {
+  border: none;
+  background: none;
+  cursor: pointer;
+  font-weight: 800;
+  color: var(--green);
+  text-decoration: underline;
+}
+
+.orders-list { list-style: none; display: grid; gap: 14px; text-align: left; }
+.order-card,
+.orders-empty {
+  background: #fff;
+  border-radius: 20px;
+  padding: 18px 20px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.07);
+}
+.order-top { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px; }
+.order-top strong { color: var(--dark); }
+.order-top span { color: #777; font-size: 0.85rem; }
+.order-items { color: #555; font-size: 0.9rem; line-height: 1.5; margin: 8px 0 14px; }
+.order-bottom { display: flex; align-items: center; gap: 12px; }
+.order-total { font-weight: 800; font-size: 1.15rem; color: var(--green); }
+.order-stars { font-size: 0.82rem; }
+.order-bottom .btn { margin-left: auto; }
+
+.orders-empty { max-width: 420px; margin: 0 auto; padding: 40px 24px; }
+.orders-empty div { font-size: 2.8rem; margin-bottom: 8px; }
+.orders-empty h3 { color: var(--dark); margin-bottom: 6px; }
+.orders-empty p { color: #777; margin-bottom: 18px; }
+
+[data-theme="dark"] .orders h2,
+[data-theme="dark"] .order-top strong,
+[data-theme="dark"] .orders-empty h3 { color: #f1f6f3; }
+[data-theme="dark"] .order-card,
+[data-theme="dark"] .orders-empty { background: #16241f; }
+[data-theme="dark"] .orders-sub,
+[data-theme="dark"] .orders-note,
+[data-theme="dark"] .order-top span,
+[data-theme="dark"] .order-items,
+[data-theme="dark"] .orders-empty p { color: #a3b6ae; }
+[data-theme="dark"] .order-total,
+[data-theme="dark"] .orders-note button { color: #3fbf8a; }
+
+/* room for the bottom bar on phones */
+@media (max-width: 800px) {
+  .orders { padding-top: 28px; padding-bottom: 110px; }
+}

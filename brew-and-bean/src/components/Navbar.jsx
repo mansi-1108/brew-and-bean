@@ -3,12 +3,22 @@ export default function Navbar({
   onCartClick,
   onSignIn,
   onHome,
+  view,
+  onOrders,
+  onSection,
   user,
   onSignOut,
   theme,
   onToggleTheme,
 }) {
   const isDark = theme === "dark";
+
+  // On the home page the links just scroll; elsewhere, go home first
+  const handleSection = (id) => (e) => {
+    if (view === "home") return;
+    e.preventDefault();
+    onSection(id);
+  };
 
   return (
     <header className="navbar" id="top">
@@ -18,10 +28,20 @@ export default function Navbar({
       </div>
 
       <nav className="nav-links">
-        <a href="#menu">Menu</a>
-        <a href="#rewards">Rewards</a>
-        <a href="#about">Our Story</a>
-        <a href="#footer">Contact</a>
+        <a href="#menu" onClick={handleSection("menu")}>Menu</a>
+        <a href="#rewards" onClick={handleSection("rewards")}>Rewards</a>
+        <a
+          href="#orders"
+          className={view === "orders" ? "active" : ""}
+          onClick={(e) => {
+            e.preventDefault();
+            onOrders();
+          }}
+        >
+          Orders
+        </a>
+        <a href="#about" onClick={handleSection("about")}>Our Story</a>
+        <a href="#footer" onClick={handleSection("footer")}>Contact</a>
       </nav>
 
       <div className="nav-actions">

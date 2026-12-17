@@ -7,7 +7,7 @@
 @media (max-width: 800px) {
   .nav-links {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(5, 1fr);
     gap: 0;
     position: fixed;
     left: 0;
@@ -25,8 +25,11 @@
   .nav-links a::before { font-size: 1.2rem; line-height: 1.2; }
   .nav-links a[href="#menu"]::before { content: "☕"; }
   .nav-links a[href="#rewards"]::before { content: "⭐"; }
+  .nav-links a[href="#orders"]::before { content: "🧾"; }
   .nav-links a[href="#about"]::before { content: "📖"; }
   .nav-links a[href="#footer"]::before { content: "📍"; }
+  .nav-links a.active { color: var(--green); font-weight: 800; }
+  [data-theme="dark"] .nav-links a.active { color: #3fbf8a; }
   [data-theme="dark"] .nav-links { background: #14211d; color: #e4ece8; }
 
   /* keep things clear of the bottom bar */
@@ -163,4 +166,13 @@
   .nav-links a::before { font-size: 1rem; }
   .footer { padding-bottom: 70px; }
   .toast-stack, .install-banner { bottom: 52px; }
+}
+
+/* ---------- Narrow laptops and sideways tablets: room for 5 links ---------- */
+@media (min-width: 801px) and (max-width: 1100px) {
+  .navbar { padding-left: 20px; padding-right: 20px; }
+  .nav-links { gap: 16px; white-space: nowrap; }
+  .nav-actions .btn { white-space: nowrap; }
+  .nav-actions .hide-mobile { display: none; }
+  .logo { white-space: nowrap; }
 }
