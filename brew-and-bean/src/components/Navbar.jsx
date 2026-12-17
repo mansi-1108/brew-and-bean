@@ -37,7 +37,7 @@ export default function Navbar({
 
         {user ? (
           <button className="btn btn-outline" onClick={onSignOut}>
-            Hi, {user} · Sign out
+            <span className="hide-mobile">Hi, {user} · </span>Sign out
           </button>
         ) : (
           <button className="btn btn-outline" onClick={onSignIn}>
@@ -45,7 +45,7 @@ export default function Navbar({
           </button>
         )}
         <button className="btn btn-dark" onClick={onCartClick}>
-          🛒 Cart ({cartCount})
+          🛒 <span className="hide-mobile">Cart </span>({cartCount})
         </button>
       </div>
     </header>

@@ -5,6 +5,7 @@ import "./index.css";
 import "./App.css";
 import "./theme.css";
 import "./animations.css";
+import "./mobile.css"; // keep this last
 
 ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>
