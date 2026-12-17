@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Navbar from "./components/Navbar";
 import Hero from "./components/Hero";
 import Menu from "./components/Menu";
@@ -9,14 +9,45 @@ import Footer from "./components/Footer";
 import Login from "./components/Login";
 import Bill from "./components/Bill";
 import InstallBanner from "./components/InstallBanner";
+import { MENU } from "./data/menu";
+
+const CART_KEY = "brewbean_cart";
+
+// Read the saved cart. Only id + qty are stored; the full item
+// (name, price, image) is looked up from MENU, so the cart never
+// breaks when image file names change after a new deploy.
+const loadCart = () => {
+  try {
+    const saved = JSON.parse(localStorage.getItem(CART_KEY)) || [];
+    return saved
+      .map((s) => {
+        const item = MENU.find((m) => m.id === s.id);
+        const qty = Number(s.qty);
+        return item && qty > 0 ? { ...item, qty } : null;
+      })
+      .filter(Boolean);
+  } catch {
+    return [];
+  }
+};
 
 export default function App() {
   const [view, setView] = useState("home"); // "home" | "login"
   const [authMode, setAuthMode] = useState("signin");
   const [user, setUser] = useState(null);
-  const [cart, setCart] = useState([]);
+  const [cart, setCart] = useState(loadCart); // starts from saved cart
   const [cartOpen, setCartOpen] = useState(false);
   const [bill, setBill] = useState(null);
+
+  // Save the cart every time it changes
+  useEffect(() => {
+    try {
+      const slim = cart.map((p) => ({ id: p.id, qty: p.qty }));
+      localStorage.setItem(CART_KEY, JSON.stringify(slim));
+    } catch {
+      // storage full or blocked: the app still works, it just won't save
+    }
+  }, [cart]);
 
   const addToCart = (item) => {
     setCart((prev) => {
