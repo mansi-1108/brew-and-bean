@@ -4,6 +4,7 @@ import App from "./App.jsx";
 import "./index.css";
 import "./App.css";
 import "./theme.css";
+import "./animations.css";
 
 ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>

@@ -1,10 +1,12 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { MENU, CATEGORIES } from "../data/menu";
 import { BESTSELLER_IDS, NON_VEG_IDS } from "../data/tags";
 import MenuCard from "./MenuCard";
+import MenuSkeleton from "./MenuSkeleton";
 import "./Menu.css";
 
 const FAV_TAB = "Favorites";
+const MIN_SKELETON_MS = 600; // shortest time the skeleton stays visible
 
 const SORTS = [
   { value: "default", label: "Recommended" },
@@ -13,12 +15,45 @@ const SORTS = [
   { value: "az", label: "Name: A to Z" },
 ];
 
+// Remember that the images were loaded once, so the skeleton
+// doesn't show again when the user comes back from the login page.
+let imagesReady = false;
+
+const preload = (src) =>
+  new Promise((resolve) => {
+    const img = new Image();
+    img.onload = resolve;
+    img.onerror = resolve; // a broken image must not block the menu
+    img.src = src;
+  });
+
 export default function Menu({ onAdd, favorites, onToggleFav }) {
   const [active, setActive] = useState("All");
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState("default");
   const [vegOnly, setVegOnly] = useState(false);
   const [bestOnly, setBestOnly] = useState(false);
+  const [loading, setLoading] = useState(!imagesReady);
+
+  // Preload all menu images, then swap the skeleton for the real cards
+  useEffect(() => {
+    if (imagesReady) return;
+
+    let cancelled = false;
+    const started = Date.now();
+
+    Promise.all(MENU.map((m) => preload(m.img))).then(() => {
+      const wait = Math.max(0, MIN_SKELETON_MS - (Date.now() - started));
+      setTimeout(() => {
+        imagesReady = true;
+        if (!cancelled) setLoading(false);
+      }, wait);
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const q = query.trim().toLowerCase();
   const tabs = [...CATEGORIES, FAV_TAB];
@@ -151,20 +186,23 @@ export default function Menu({ onAdd, favorites, onToggleFav }) {
       </div>
 
       {/* Result count while searching or filtering */}
-      {searching && items.length > 0 && (
+      {!loading && searching && items.length > 0 && (
         <p className="result-count">
           {items.length} {items.length === 1 ? "drink" : "drinks"} found
           {q ? ` for “${query.trim()}”` : ""}
         </p>
       )}
 
-      {/* Cards or empty state */}
-      {items.length > 0 ? (
+      {/* Skeleton → cards → empty states */}
+      {loading ? (
+        <MenuSkeleton count={6} />
+      ) : items.length > 0 ? (
         <div className="grid">
-          {items.map((item) => (
+          {items.map((item, i) => (
             <MenuCard
               key={item.id}
               item={item}
+              index={i}
               onAdd={onAdd}
               isFav={favorites.includes(item.id)}
               onToggleFav={onToggleFav}

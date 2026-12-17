@@ -10,6 +10,7 @@ import Login from "./components/Login";
 import Bill from "./components/Bill";
 import InstallBanner from "./components/InstallBanner";
 import Toast from "./components/Toast";
+import useScrollReveal from "./hooks/useScrollReveal";
 import { MENU } from "./data/menu";
 
 const CART_KEY = "brewbean_cart";
@@ -69,6 +70,9 @@ export default function App() {
   const [bill, setBill] = useState(null);
   const [toasts, setToasts] = useState([]);
   const toastId = useRef(0);
+
+  // Sections fade up as they scroll into view (home page only)
+  useScrollReveal(view === "home");
 
   // Show a small message that disappears after ~2 seconds
   const showToast = (message, icon = "✓") => {
