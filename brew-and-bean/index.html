@@ -4,6 +4,21 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
+    <!-- Apply the saved theme before the page paints (no white flash) -->
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem("brewbean_theme");
+          if (!t) {
+            t = window.matchMedia("(prefers-color-scheme: dark)").matches
+              ? "dark"
+              : "light";
+          }
+          document.documentElement.setAttribute("data-theme", t);
+        } catch (e) {}
+      })();
+    </script>
+
     <!-- App color and icons (needed for install on mobile) -->
     <meta name="theme-color" content="#00704a" />
     <link rel="apple-touch-icon" href="/icons/icon-192.png" />

@@ -14,6 +14,7 @@ import { MENU } from "./data/menu";
 
 const CART_KEY = "brewbean_cart";
 const FAV_KEY = "brewbean_favs";
+const THEME_KEY = "brewbean_theme";
 
 // Cart: only id + qty are stored, the rest is looked up from MENU
 const loadCart = () => {
@@ -43,12 +44,27 @@ const loadFavs = () => {
   }
 };
 
+// Theme: saved choice, otherwise the phone/computer setting
+const getInitialTheme = () => {
+  try {
+    const saved = localStorage.getItem(THEME_KEY);
+    if (saved === "dark" || saved === "light") return saved;
+  } catch {
+    // storage blocked
+  }
+  return window.matchMedia &&
+    window.matchMedia("(prefers-color-scheme: dark)").matches
+    ? "dark"
+    : "light";
+};
+
 export default function App() {
   const [view, setView] = useState("home"); // "home" | "login"
   const [authMode, setAuthMode] = useState("signin");
   const [user, setUser] = useState(null);
   const [cart, setCart] = useState(loadCart);
   const [favorites, setFavorites] = useState(loadFavs);
+  const [theme, setTheme] = useState(getInitialTheme);
   const [cartOpen, setCartOpen] = useState(false);
   const [bill, setBill] = useState(null);
   const [toasts, setToasts] = useState([]);
@@ -61,6 +77,28 @@ export default function App() {
     setTimeout(() => {
       setToasts((prev) => prev.filter((t) => t.id !== id));
     }, 2200);
+  };
+
+  // Apply + save the theme whenever it changes
+  useEffect(() => {
+    document.documentElement.setAttribute("data-theme", theme);
+    try {
+      localStorage.setItem(THEME_KEY, theme);
+    } catch {
+      // storage blocked
+    }
+    // browser/status bar color on mobile
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute("content", theme === "dark" ? "#14211d" : "#00704a");
+  }, [theme]);
+
+  const toggleTheme = () => {
+    const next = theme === "dark" ? "light" : "dark";
+    setTheme(next);
+    showToast(
+      next === "dark" ? "Dark mode on" : "Light mode on",
+      next === "dark" ? "🌙" : "☀️"
+    );
   };
 
   // Save the cart every time it changes
@@ -175,6 +213,8 @@ export default function App() {
           setUser(null);
           showToast("Signed out", "👋");
         }}
+        theme={theme}
+        onToggleTheme={toggleTheme}
       />
       <Hero />
       <Menu

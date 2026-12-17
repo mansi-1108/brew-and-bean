@@ -1,4 +1,15 @@
-export default function Navbar({ cartCount, onCartClick, onSignIn, onHome, user, onSignOut }) {
+export default function Navbar({
+  cartCount,
+  onCartClick,
+  onSignIn,
+  onHome,
+  user,
+  onSignOut,
+  theme,
+  onToggleTheme,
+}) {
+  const isDark = theme === "dark";
+
   return (
     <header className="navbar" id="top">
       <div className="logo" onClick={onHome} style={{ cursor: "pointer" }}>
@@ -14,6 +25,16 @@ export default function Navbar({ cartCount, onCartClick, onSignIn, onHome, user,
       </nav>
 
       <div className="nav-actions">
+        <button
+          type="button"
+          className="theme-btn"
+          onClick={onToggleTheme}
+          aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
+          title={isDark ? "Light mode" : "Dark mode"}
+        >
+          {isDark ? "☀️" : "🌙"}
+        </button>
+
         {user ? (
           <button className="btn btn-outline" onClick={onSignOut}>
             Hi, {user} · Sign out
