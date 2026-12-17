@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import Navbar from "./components/Navbar";
 import Hero from "./components/Hero";
 import Menu from "./components/Menu";
@@ -9,6 +9,7 @@ import Footer from "./components/Footer";
 import Login from "./components/Login";
 import Bill from "./components/Bill";
 import InstallBanner from "./components/InstallBanner";
+import Toast from "./components/Toast";
 import { MENU } from "./data/menu";
 
 const CART_KEY = "brewbean_cart";
@@ -50,6 +51,17 @@ export default function App() {
   const [favorites, setFavorites] = useState(loadFavs);
   const [cartOpen, setCartOpen] = useState(false);
   const [bill, setBill] = useState(null);
+  const [toasts, setToasts] = useState([]);
+  const toastId = useRef(0);
+
+  // Show a small message that disappears after ~2 seconds
+  const showToast = (message, icon = "✓") => {
+    const id = ++toastId.current;
+    setToasts((prev) => [...prev.slice(-2), { id, message, icon }]); // max 3 at once
+    setTimeout(() => {
+      setToasts((prev) => prev.filter((t) => t.id !== id));
+    }, 2200);
+  };
 
   // Save the cart every time it changes
   useEffect(() => {
@@ -71,8 +83,13 @@ export default function App() {
   }, [favorites]);
 
   const toggleFav = (id) => {
+    const wasFav = favorites.includes(id);
     setFavorites((prev) =>
       prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
+    );
+    showToast(
+      wasFav ? "Removed from favorites" : "Added to favorites",
+      wasFav ? "♡" : "♥"
     );
   };
 
@@ -84,6 +101,7 @@ export default function App() {
       }
       return [...prev, { ...item, qty: 1 }];
     });
+    showToast(`${item.name} added to cart`, "✓");
   };
 
   const changeQty = (id, delta) => {
@@ -95,6 +113,13 @@ export default function App() {
   };
 
   const clearCart = () => setCart([]);
+
+  // "Clear cart" button in the drawer
+  const handleClearCart = () => {
+    clearCart();
+    showToast("Cart cleared", "🗑️");
+  };
+
   const cartCount = cart.reduce((sum, p) => sum + p.qty, 0);
 
   // Generate the bill, then empty the cart
@@ -110,6 +135,7 @@ export default function App() {
 
     clearCart();
     setCartOpen(false);
+    showToast("Order placed! Your bill is ready", "🧾");
   };
 
   const openLogin = (mode) => {
@@ -131,6 +157,7 @@ export default function App() {
         onLogin={(name) => {
           setUser(name);
           goHome();
+          showToast(`Welcome, ${name}!`, "👋");
         }}
       />
     );
@@ -144,7 +171,10 @@ export default function App() {
         onSignIn={() => openLogin("signin")}
         onHome={goHome}
         user={user}
-        onSignOut={() => setUser(null)}
+        onSignOut={() => {
+          setUser(null);
+          showToast("Signed out", "👋");
+        }}
       />
       <Hero />
       <Menu
@@ -160,11 +190,12 @@ export default function App() {
         cart={cart}
         onClose={() => setCartOpen(false)}
         onChangeQty={changeQty}
-        onClear={clearCart}
+        onClear={handleClearCart}
         onCheckout={handleCheckout}
       />
       <Bill order={bill} onClose={() => setBill(null)} />
       <InstallBanner />
+      <Toast toasts={toasts} />
     </>
   );
 }
