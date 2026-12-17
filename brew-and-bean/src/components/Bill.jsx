@@ -1,4 +1,5 @@
 import "./Bill.css";
+import { describeOptions } from "../data/options";
 
 const CURRENCY = ""; // set to "₹" if you want a currency symbol on the bill
 const TAX_RATE = 0.05; // 5% GST, change as needed
@@ -60,8 +61,20 @@ export default function Bill({ order, onClose }) {
             </thead>
             <tbody>
               {order.items.map((p) => (
-                <tr key={p.id}>
-                  <td className="left">{p.name}</td>
+                <tr key={p.key}>
+                  <td className="left">
+                    {p.name}
+                    {p.options && (
+                      <ul className="r-opts">
+                        {describeOptions(p.options).map((o) => (
+                          <li key={o.label}>
+                            {o.label}
+                            {o.price > 0 && ` (+${fmt(o.price)})`}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </td>
                   <td>{p.qty}</td>
                   <td>{fmt(p.price)}</td>
                   <td className="right">{fmt(p.price * p.qty)}</td>

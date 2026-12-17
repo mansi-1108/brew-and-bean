@@ -1,3 +1,5 @@
+import { describeOptions } from "../data/options";
+
 export default function CartDrawer({ open, cart, onClose, onChangeQty, onClear, onCheckout }) {
   const subtotal = cart.reduce((sum, p) => sum + p.price * p.qty, 0);
 
@@ -15,16 +17,21 @@ export default function CartDrawer({ open, cart, onClose, onChangeQty, onClear, 
             <p className="empty">Your cart is empty. Add something tasty! ☕</p>
           ) : (
             cart.map((p) => (
-              <div className="cart-row" key={p.id}>
+              <div className="cart-row" key={p.key}>
                 <img className="cart-img" src={p.img} alt={p.name} />
                 <div className="cart-info">
                   <strong>{p.name}</strong>
+                  {p.options && (
+                    <span className="cart-opts">
+                      {describeOptions(p.options).map((o) => o.label).join(" · ")}
+                    </span>
+                  )}
                   <small>{p.price.toFixed(2)}</small>
                 </div>
                 <div className="qty">
-                  <button onClick={() => onChangeQty(p.id, -1)}>−</button>
+                  <button onClick={() => onChangeQty(p.key, -1)}>−</button>
                   <span>{p.qty}</span>
-                  <button onClick={() => onChangeQty(p.id, 1)}>+</button>
+                  <button onClick={() => onChangeQty(p.key, 1)}>+</button>
                 </div>
               </div>
             ))

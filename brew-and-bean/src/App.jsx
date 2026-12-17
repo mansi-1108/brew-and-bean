@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import Navbar from "./components/Navbar";
 import Hero from "./components/Hero";
 import Menu from "./components/Menu";
@@ -10,14 +10,17 @@ import Login from "./components/Login";
 import Bill from "./components/Bill";
 import InstallBanner from "./components/InstallBanner";
 import Toast from "./components/Toast";
+import CustomizeModal from "./components/CustomizeModal";
 import useScrollReveal from "./hooks/useScrollReveal";
 import { MENU } from "./data/menu";
+import { isCustomizable, cleanOptions, makeLine } from "./data/options";
 
 const CART_KEY = "brewbean_cart";
 const FAV_KEY = "brewbean_favs";
 const THEME_KEY = "brewbean_theme";
 
-// Cart: only id + qty are stored, the rest is looked up from MENU
+// Cart: only id, qty and choices are stored.
+// Name, image and price are worked out again from MENU and options.js
 const loadCart = () => {
   try {
     const saved = JSON.parse(localStorage.getItem(CART_KEY)) || [];
@@ -25,7 +28,9 @@ const loadCart = () => {
       .map((s) => {
         const item = MENU.find((m) => m.id === s.id);
         const qty = Number(s.qty);
-        return item && qty > 0 ? { ...item, qty } : null;
+        return item && qty > 0
+          ? makeLine(item, cleanOptions(item, s.options), qty)
+          : null;
       })
       .filter(Boolean);
   } catch {
@@ -70,6 +75,8 @@ export default function App() {
   const [bill, setBill] = useState(null);
   const [toasts, setToasts] = useState([]);
   const toastId = useRef(0);
+  const [customizing, setCustomizing] = useState(null); // drink in the popup
+  const closeCustomize = useCallback(() => setCustomizing(null), []);
 
   // Sections fade up as they scroll into view (home page only)
   useScrollReveal(view === "home");
@@ -108,7 +115,7 @@ export default function App() {
   // Save the cart every time it changes
   useEffect(() => {
     try {
-      const slim = cart.map((p) => ({ id: p.id, qty: p.qty }));
+      const slim = cart.map((p) => ({ id: p.id, qty: p.qty, options: p.options }));
       localStorage.setItem(CART_KEY, JSON.stringify(slim));
     } catch {
       // storage blocked: the app still works, it just won't save
@@ -135,21 +142,35 @@ export default function App() {
     );
   };
 
-  const addToCart = (item) => {
+  // Same drink with the same choices raises the qty, otherwise it's a new line
+  const addToCart = (item, options = null) => {
+    const line = makeLine(item, options);
     setCart((prev) => {
-      const found = prev.find((p) => p.id === item.id);
+      const found = prev.find((p) => p.key === line.key);
       if (found) {
-        return prev.map((p) => (p.id === item.id ? { ...p, qty: p.qty + 1 } : p));
+        return prev.map((p) => (p.key === line.key ? { ...p, qty: p.qty + 1 } : p));
       }
-      return [...prev, { ...item, qty: 1 }];
+      return [...prev, line];
     });
     showToast(`${item.name} added to cart`, "✓");
   };
 
-  const changeQty = (id, delta) => {
+  // "+ Add" button: drinks open the popup, bakery goes straight to the cart
+  const handleAdd = (item) => {
+    if (isCustomizable(item)) setCustomizing(item);
+    else addToCart(item);
+  };
+
+  // "Add to cart" button inside the popup
+  const confirmCustomize = (item, options) => {
+    addToCart(item, options);
+    closeCustomize();
+  };
+
+  const changeQty = (key, delta) => {
     setCart((prev) =>
       prev
-        .map((p) => (p.id === id ? { ...p, qty: p.qty + delta } : p))
+        .map((p) => (p.key === key ? { ...p, qty: p.qty + delta } : p))
         .filter((p) => p.qty > 0)
     );
   };
@@ -222,7 +243,7 @@ export default function App() {
       />
       <Hero />
       <Menu
-        onAdd={addToCart}
+        onAdd={handleAdd}
         favorites={favorites}
         onToggleFav={toggleFav}
       />
@@ -237,6 +258,14 @@ export default function App() {
         onClear={handleClearCart}
         onCheckout={handleCheckout}
       />
+      {customizing && (
+        <CustomizeModal
+          key={customizing.id}
+          item={customizing}
+          onClose={closeCustomize}
+          onConfirm={confirmCustomize}
+        />
+      )}
       <Bill order={bill} onClose={() => setBill(null)} />
       <InstallBanner />
       <Toast toasts={toasts} />
