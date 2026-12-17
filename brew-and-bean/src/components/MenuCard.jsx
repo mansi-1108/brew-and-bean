@@ -1,7 +1,19 @@
-export default function MenuCard({ item, onAdd }) {
+export default function MenuCard({ item, onAdd, isFav, onToggleFav }) {
   return (
     <div className="card">
-      <img className="card-img" src={item.img} alt={item.name} />
+      <div className="card-img-wrap">
+        <img className="card-img" src={item.img} alt={item.name} />
+        <button
+          type="button"
+          className={`fav-btn ${isFav ? "on" : ""}`}
+          onClick={() => onToggleFav(item.id)}
+          aria-label={isFav ? "Remove from favorites" : "Add to favorites"}
+          aria-pressed={isFav}
+        >
+          {isFav ? "♥" : "♡"}
+        </button>
+      </div>
+
       <h3>{item.name}</h3>
       <p>{item.desc}</p>
       <div className="card-bottom">

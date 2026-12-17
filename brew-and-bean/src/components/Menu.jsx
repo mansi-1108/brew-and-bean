@@ -3,27 +3,39 @@ import { MENU, CATEGORIES } from "../data/menu";
 import MenuCard from "./MenuCard";
 import "./Menu.css";
 
-export default function Menu({ onAdd }) {
+const FAV_TAB = "Favorites";
+
+export default function Menu({ onAdd, favorites, onToggleFav }) {
   const [active, setActive] = useState("All");
   const [query, setQuery] = useState("");
 
   const q = query.trim().toLowerCase();
+  const tabs = [...CATEGORIES, FAV_TAB];
 
-  // category filter first, then search filter
+  // category (or favorites) filter first, then search filter
   const items = MENU.filter((m) => {
-    const inCategory = active === "All" || m.cat === active;
+    const inTab =
+      active === "All"
+        ? true
+        : active === FAV_TAB
+        ? favorites.includes(m.id)
+        : m.cat === active;
+
     const matches =
       q === "" ||
       m.name.toLowerCase().includes(q) ||
       m.desc.toLowerCase().includes(q) ||
       m.cat.toLowerCase().includes(q);
-    return inCategory && matches;
+
+    return inTab && matches;
   });
 
   const clearAll = () => {
     setQuery("");
     setActive("All");
   };
+
+  const noFavsYet = active === FAV_TAB && favorites.length === 0 && !q;
 
   return (
     <section className="section" id="menu">
@@ -52,15 +64,17 @@ export default function Menu({ onAdd }) {
         )}
       </div>
 
-      {/* Category tabs */}
+      {/* Category tabs + Favorites tab */}
       <div className="tabs">
-        {CATEGORIES.map((c) => (
+        {tabs.map((c) => (
           <button
             key={c}
-            className={`tab ${active === c ? "active" : ""}`}
+            className={`tab ${active === c ? "active" : ""} ${
+              c === FAV_TAB ? "tab-fav" : ""
+            }`}
             onClick={() => setActive(c)}
           >
-            {c}
+            {c === FAV_TAB ? `♥ Favorites (${favorites.length})` : c}
           </button>
         ))}
       </div>
@@ -76,8 +90,23 @@ export default function Menu({ onAdd }) {
       {items.length > 0 ? (
         <div className="grid">
           {items.map((item) => (
-            <MenuCard key={item.id} item={item} onAdd={onAdd} />
+            <MenuCard
+              key={item.id}
+              item={item}
+              onAdd={onAdd}
+              isFav={favorites.includes(item.id)}
+              onToggleFav={onToggleFav}
+            />
           ))}
+        </div>
+      ) : noFavsYet ? (
+        <div className="no-results">
+          <div className="no-results-icon">♡</div>
+          <h3>No favorites yet</h3>
+          <p>Tap the heart on any drink to save it here for quick ordering.</p>
+          <button className="btn btn-green" onClick={clearAll}>
+            Browse the menu
+          </button>
         </div>
       ) : (
         <div className="no-results">

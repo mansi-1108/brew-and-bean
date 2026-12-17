@@ -12,10 +12,9 @@ import InstallBanner from "./components/InstallBanner";
 import { MENU } from "./data/menu";
 
 const CART_KEY = "brewbean_cart";
+const FAV_KEY = "brewbean_favs";
 
-// Read the saved cart. Only id + qty are stored; the full item
-// (name, price, image) is looked up from MENU, so the cart never
-// breaks when image file names change after a new deploy.
+// Cart: only id + qty are stored, the rest is looked up from MENU
 const loadCart = () => {
   try {
     const saved = JSON.parse(localStorage.getItem(CART_KEY)) || [];
@@ -31,11 +30,24 @@ const loadCart = () => {
   }
 };
 
+// Favorites: a list of drink ids
+const loadFavs = () => {
+  try {
+    const saved = JSON.parse(localStorage.getItem(FAV_KEY));
+    return Array.isArray(saved)
+      ? saved.filter((id) => MENU.some((m) => m.id === id))
+      : [];
+  } catch {
+    return [];
+  }
+};
+
 export default function App() {
   const [view, setView] = useState("home"); // "home" | "login"
   const [authMode, setAuthMode] = useState("signin");
   const [user, setUser] = useState(null);
-  const [cart, setCart] = useState(loadCart); // starts from saved cart
+  const [cart, setCart] = useState(loadCart);
+  const [favorites, setFavorites] = useState(loadFavs);
   const [cartOpen, setCartOpen] = useState(false);
   const [bill, setBill] = useState(null);
 
@@ -45,9 +57,24 @@ export default function App() {
       const slim = cart.map((p) => ({ id: p.id, qty: p.qty }));
       localStorage.setItem(CART_KEY, JSON.stringify(slim));
     } catch {
-      // storage full or blocked: the app still works, it just won't save
+      // storage blocked: the app still works, it just won't save
     }
   }, [cart]);
+
+  // Save favorites every time they change
+  useEffect(() => {
+    try {
+      localStorage.setItem(FAV_KEY, JSON.stringify(favorites));
+    } catch {
+      // storage blocked
+    }
+  }, [favorites]);
+
+  const toggleFav = (id) => {
+    setFavorites((prev) =>
+      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
+    );
+  };
 
   const addToCart = (item) => {
     setCart((prev) => {
@@ -120,7 +147,11 @@ export default function App() {
         onSignOut={() => setUser(null)}
       />
       <Hero />
-      <Menu onAdd={addToCart} />
+      <Menu
+        onAdd={addToCart}
+        favorites={favorites}
+        onToggleFav={toggleFav}
+      />
       <Rewards user={user} onJoin={() => openLogin("signup")} />
       <About />
       <Footer />
