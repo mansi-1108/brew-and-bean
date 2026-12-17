@@ -49,6 +49,75 @@
   margin: -14px 0 22px;
 }
 
+/* ========== Toolbar: filter chips + sort ========== */
+.toolbar {
+  max-width: 1200px;
+  margin: -14px auto 30px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px 24px;
+}
+.chips {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+.chip {
+  padding: 8px 18px;
+  border-radius: 50px;
+  border: 2px solid #d9d4c6;
+  background: #fff;
+  color: #444;
+  font-weight: 600;
+  font-size: 0.88rem;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.chip:hover { border-color: var(--green); color: var(--green); }
+.chip.on {
+  background: var(--green);
+  border-color: var(--green);
+  color: #fff;
+  box-shadow: 0 6px 14px rgba(0, 112, 74, 0.25);
+}
+.chip-clear {
+  border: none;
+  background: none;
+  color: #e0556b;
+  font-weight: 700;
+  font-size: 0.85rem;
+  cursor: pointer;
+  padding: 6px 8px;
+}
+.chip-clear:hover { text-decoration: underline; }
+
+.sort-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #666;
+}
+.sort-select {
+  padding: 9px 38px 9px 16px;
+  border-radius: 50px;
+  border: 2px solid #d9d4c6;
+  background: #fff;
+  color: #333;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  outline: none;
+  transition: border-color 0.2s;
+}
+.sort-select:hover,
+.sort-select:focus { border-color: var(--green); }
+
 /* ========== Empty state ========== */
 .no-results {
   max-width: 420px;
@@ -72,8 +141,9 @@
 .no-results h3 { color: var(--dark); margin-bottom: 6px; }
 .no-results p { color: #777; font-size: 0.92rem; margin-bottom: 20px; line-height: 1.5; }
 
-/* ========== Favorites ========== */
-.card-img-wrap { position: relative; }
+/* ========== Card image: favorites, veg mark, badge ========== */
+.card-img-wrap { position: relative; margin-bottom: 16px; }
+.card-img-wrap .card-img { margin-bottom: 0; }
 
 .fav-btn {
   position: absolute;
@@ -104,7 +174,76 @@
   100% { transform: scale(1); }
 }
 
-/* Favorites tab */
-.tab-fav { border-color: #e0556b; color: #e0556b; }
-.tab-fav:hover,
-.tab-fav.active { background: #e0556b; border-color: #e0556b; color: #fff; }
+/* veg / non-veg square mark (top-left of the image) */
+.diet {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  width: 22px;
+  height: 22px;
+  border-radius: 5px;
+  border: 2px solid #1b9e4b;
+  background: #fff;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+.diet i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #1b9e4b;
+}
+.diet.nonveg { border-color: #c62828; }
+.diet.nonveg i { background: #c62828; }
+
+/* bestseller badge (bottom-left of the image) */
+.badge-best {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  padding: 5px 12px;
+  border-radius: 50px;
+  background: #cba258;
+  color: #1e3932;
+  font-size: 0.74rem;
+  font-weight: 800;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+}
+
+/* ========== Favorites tab (red) ========== */
+.tabs .tab-fav { border-color: #e0556b; color: #e0556b; }
+.tabs .tab-fav:hover,
+.tabs .tab-fav.active { background: #e0556b; border-color: #e0556b; color: #fff; }
+
+/* ========== Dark mode versions ========== */
+[data-theme="dark"] .chip {
+  background: #16241f;
+  border-color: #2a3b35;
+  color: #cfe0d8;
+}
+[data-theme="dark"] .chip:hover { border-color: #3fbf8a; color: #3fbf8a; }
+[data-theme="dark"] .chip.on {
+  background: var(--green);
+  border-color: var(--green);
+  color: #fff;
+}
+[data-theme="dark"] .chip-clear { color: #ff7a90; }
+[data-theme="dark"] .sort-wrap { color: #9bb0a7; }
+[data-theme="dark"] .sort-select {
+  background: #16241f;
+  border-color: #2a3b35;
+  color: #e4ece8;
+}
+[data-theme="dark"] .sort-select:hover,
+[data-theme="dark"] .sort-select:focus { border-color: #3fbf8a; }
+[data-theme="dark"] .tabs .tab-fav { color: #ff7a90; border-color: #e0556b; }
+[data-theme="dark"] .tabs .tab-fav:hover,
+[data-theme="dark"] .tabs .tab-fav.active { background: #e0556b; color: #fff; }
+
+/* ========== Mobile ========== */
+@media (max-width: 600px) {
+  .toolbar { flex-direction: column; margin-top: -20px; }
+  .sort-wrap { width: 100%; max-width: 320px; justify-content: space-between; }
+  .sort-select { flex: 1; }
+}
