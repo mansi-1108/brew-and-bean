@@ -8,6 +8,7 @@ import About from "./components/About";
 import Footer from "./components/Footer";
 import Login from "./components/Login";
 import Bill from "./components/Bill";
+import InstallBanner from "./components/InstallBanner";
 
 export default function App() {
   const [view, setView] = useState("home"); // "home" | "login"
@@ -101,6 +102,7 @@ export default function App() {
         onCheckout={handleCheckout}
       />
       <Bill order={bill} onClose={() => setBill(null)} />
+      <InstallBanner />
     </>
   );
 }
