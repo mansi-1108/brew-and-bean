@@ -7,7 +7,7 @@
 @media (max-width: 800px) {
   .nav-links {
     display: grid;
-    grid-template-columns: repeat(5, 1fr);
+    grid-template-columns: repeat(6, 1fr);
     gap: 0;
     position: fixed;
     left: 0;
@@ -17,7 +17,8 @@
     padding: 6px 4px calc(6px + env(safe-area-inset-bottom, 0px));
     background: #fff;
     box-shadow: 0 -2px 12px rgba(0, 0, 0, 0.1);
-    font-size: 0.72rem;
+    font-size: 0.68rem;
+    white-space: nowrap;
     text-align: center;
     color: #1e3932;
   }
@@ -26,6 +27,7 @@
   .nav-links a[href="/menu"]::before { content: "☕"; }
   .nav-links a[href="/rewards"]::before { content: "⭐"; }
   .nav-links a[href="/orders"]::before { content: "🧾"; }
+  .nav-links a[href="/stores"]::before { content: "🗺️"; }
   .nav-links a[href="/about"]::before { content: "📖"; }
   .nav-links a[href="/contact"]::before { content: "📍"; }
   .nav-links a.active { color: var(--green); font-weight: 800; }
@@ -168,10 +170,10 @@
   .toast-stack, .install-banner { bottom: 52px; }
 }
 
-/* ---------- Narrow laptops and sideways tablets: room for 5 links ---------- */
+/* ---------- Narrow laptops and sideways tablets: room for 6 links ---------- */
 @media (min-width: 801px) and (max-width: 1100px) {
   .navbar { padding-left: 20px; padding-right: 20px; }
-  .nav-links { gap: 16px; white-space: nowrap; }
+  .nav-links { gap: 12px; white-space: nowrap; font-size: 0.9rem; }
   .nav-actions .btn { white-space: nowrap; }
   .nav-actions .hide-mobile { display: none; }
   .logo { white-space: nowrap; }

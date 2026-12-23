@@ -12,6 +12,7 @@ import CheckoutModal from "./components/CheckoutModal";
 import RouteEffects from "./components/RouteEffects";
 import Home from "./pages/Home";
 import NotFound from "./pages/NotFound";
+import Stores from "./pages/Stores";
 import useScrollReveal from "./hooks/useScrollReveal";
 import useAccount from "./hooks/useAccount";
 import useOrders from "./hooks/useOrders";
@@ -339,6 +340,7 @@ export default function App() {
             />
           }
         />
+        <Route path="/stores" element={<Stores />} />
         {/* "/", "/menu", "/rewards", "/about" and "/contact" are all the home page */}
         <Route
           path="/:section?"

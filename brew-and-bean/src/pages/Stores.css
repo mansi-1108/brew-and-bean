@@ -1,0 +1,76 @@
+/* ========== Store locator ========== */
+.stores { max-width: 1100px; margin: 0 auto; padding: 48px 20px 90px; }
+.stores h1 { text-align: center; font-size: 2.2rem; color: var(--dark); }
+.st-sub { text-align: center; color: #666; margin: 8px 0 32px; }
+
+.st-layout { display: grid; grid-template-columns: 380px 1fr; gap: 24px; align-items: start; }
+.st-list { list-style: none; display: grid; gap: 16px; }
+.st-card {
+  background: #fff;
+  border: 2px solid transparent;
+  border-radius: 20px;
+  padding: 20px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.07);
+}
+.st-card.on { border-color: var(--green); }
+.st-card h2 { font-size: 1.15rem; color: var(--dark); }
+.st-card p { margin-top: 8px; font-size: 0.9rem; color: #555; line-height: 1.5; }
+.st-card .st-status { font-weight: 700; }
+.st-card .st-status.open { color: var(--green); }
+.st-card .st-status.closed { color: #b3261e; }
+.st-hours {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 16px;
+  margin-top: 12px;
+  font-size: 0.86rem;
+}
+.st-hours dt { font-weight: 700; }
+.st-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+
+.st-map-wrap { position: sticky; top: 90px; }
+/* isolation keeps the map's own layers below the navbar and cart */
+.st-map {
+  height: min(70vh, 620px);
+  min-height: 320px;
+  border-radius: 20px;
+  overflow: hidden;
+  isolation: isolate;
+  z-index: 0;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+}
+
+.st-pin {
+  width: 40px; height: 40px;
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg);
+  background: var(--dark);
+  border: 3px solid #fff;
+  display: grid; place-items: center;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
+}
+.st-pin span { transform: rotate(45deg); font-size: 1.1rem; }
+.st-pin.on { background: var(--green); }
+.st-map .leaflet-popup-content a { color: var(--green); font-weight: 700; }
+
+/* ---------- Dark mode ---------- */
+[data-theme="dark"] .stores h1,
+[data-theme="dark"] .st-card h2 { color: #f1f6f3; }
+[data-theme="dark"] .st-sub,
+[data-theme="dark"] .st-card p { color: #b4c6be; }
+[data-theme="dark"] .st-card { background: #16241f; }
+[data-theme="dark"] .st-card.on { border-color: #3fbf8a; }
+[data-theme="dark"] .st-card .st-status.open { color: #3fbf8a; }
+[data-theme="dark"] .st-card .st-status.closed { color: #ffa39b; }
+[data-theme="dark"] .st-map .leaflet-tile { filter: brightness(0.7) contrast(1.1); }
+
+/* ---------- Tablets and phones: map on top ---------- */
+@media (max-width: 900px) {
+  .st-layout { grid-template-columns: 1fr; }
+  .st-map-wrap { position: static; order: -1; }
+  .st-map { height: 340px; min-height: 0; }
+}
+@media (max-width: 600px) {
+  .stores { padding: 28px 12px 70px; }
+  .stores h1 { font-size: 1.7rem; }
+}

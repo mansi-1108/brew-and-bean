@@ -64,6 +64,7 @@ export default function Footer() {
           <Link to="/menu">Menu</Link>
           <Link to="/rewards">Rewards</Link>
           <Link to="/orders">My Orders</Link>
+          <Link to="/stores">Find a Store</Link>
           <Link to="/about">Our Story</Link>
           <Link to="/contact">Contact</Link>
         </div>

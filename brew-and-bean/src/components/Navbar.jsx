@@ -27,6 +27,7 @@ export default function Navbar({
         <NavLink to="/menu">Menu</NavLink>
         <NavLink to="/rewards">Rewards</NavLink>
         <NavLink to="/orders">Orders</NavLink>
+        <NavLink to="/stores">Stores</NavLink>
         <NavLink to="/about">Our Story</NavLink>
         <NavLink to="/contact">Contact</NavLink>
       </nav>
