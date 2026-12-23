@@ -1,3 +1,5 @@
+import { Link } from "react-router-dom";
+
 const STATS = [
   { num: "10+", label: "Signature drinks" },
   { num: "20 hrs", label: "Cold brew steeped" },
@@ -46,7 +48,7 @@ export default function About() {
               From the first sip of a morning latte to a late-night cold brew,
               we want every moment to feel a little warmer.
             </p>
-            <a href="#menu" className="btn btn-green">Explore our menu</a>
+            <Link to="/menu" className="btn btn-green">Explore our menu</Link>
           </div>
         </div>
 

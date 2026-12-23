@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { FaInstagram, FaFacebookF, FaXTwitter, FaYoutube } from "react-icons/fa6";
 import { MdLocationOn, MdEmail, MdPhone } from "react-icons/md";
 
@@ -60,10 +61,11 @@ export default function Footer() {
 
         <div className="f-col">
           <h4>Explore</h4>
-          <a href="#menu">Menu</a>
-          <a href="#rewards">Rewards</a>
-          <a href="#about">Our Story</a>
-          <a href="#footer">Contact</a>
+          <Link to="/menu">Menu</Link>
+          <Link to="/rewards">Rewards</Link>
+          <Link to="/orders">My Orders</Link>
+          <Link to="/about">Our Story</Link>
+          <Link to="/contact">Contact</Link>
         </div>
 
         <div className="f-col">
@@ -87,7 +89,17 @@ export default function Footer() {
           <a href="#">Privacy</a>
           <a href="#">Terms</a>
         </div>
-        <a href="#top" className="to-top" aria-label="Back to top">↑</a>
+        <a
+          href="#top"
+          className="to-top"
+          aria-label="Back to top"
+          onClick={(e) => {
+            e.preventDefault();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          }}
+        >
+          ↑
+        </a>
       </div>
     </footer>
   );

@@ -23,11 +23,11 @@
   }
   .nav-links a { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 0; }
   .nav-links a::before { font-size: 1.2rem; line-height: 1.2; }
-  .nav-links a[href="#menu"]::before { content: "☕"; }
-  .nav-links a[href="#rewards"]::before { content: "⭐"; }
-  .nav-links a[href="#orders"]::before { content: "🧾"; }
-  .nav-links a[href="#about"]::before { content: "📖"; }
-  .nav-links a[href="#footer"]::before { content: "📍"; }
+  .nav-links a[href="/menu"]::before { content: "☕"; }
+  .nav-links a[href="/rewards"]::before { content: "⭐"; }
+  .nav-links a[href="/orders"]::before { content: "🧾"; }
+  .nav-links a[href="/about"]::before { content: "📖"; }
+  .nav-links a[href="/contact"]::before { content: "📍"; }
   .nav-links a.active { color: var(--green); font-weight: 800; }
   [data-theme="dark"] .nav-links a.active { color: #3fbf8a; }
   [data-theme="dark"] .nav-links { background: #14211d; color: #e4ece8; }

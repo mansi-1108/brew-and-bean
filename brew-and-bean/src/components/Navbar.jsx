@@ -1,47 +1,34 @@
+import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
+
 export default function Navbar({
   cartCount,
   onCartClick,
-  onSignIn,
-  onHome,
-  view,
-  onOrders,
-  onSection,
   user,
   onSignOut,
   theme,
   onToggleTheme,
 }) {
   const isDark = theme === "dark";
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
 
-  // On the home page the links just scroll; elsewhere, go home first
-  const handleSection = (id) => (e) => {
-    if (view === "home") return;
-    e.preventDefault();
-    onSection(id);
-  };
+  // remember this page so the login page can send the customer back to it
+  const goSignIn = () => navigate("/login", { state: { from: pathname } });
 
   return (
     <header className="navbar" id="top">
-      <div className="logo" onClick={onHome} style={{ cursor: "pointer" }}>
+      <Link to="/" className="logo">
         <span className="logo-circle">☕</span>
         <span>Brew & Bean</span>
-      </div>
+      </Link>
 
+      {/* NavLink adds the class "active" to the link of the page you are on */}
       <nav className="nav-links">
-        <a href="#menu" onClick={handleSection("menu")}>Menu</a>
-        <a href="#rewards" onClick={handleSection("rewards")}>Rewards</a>
-        <a
-          href="#orders"
-          className={view === "orders" ? "active" : ""}
-          onClick={(e) => {
-            e.preventDefault();
-            onOrders();
-          }}
-        >
-          Orders
-        </a>
-        <a href="#about" onClick={handleSection("about")}>Our Story</a>
-        <a href="#footer" onClick={handleSection("footer")}>Contact</a>
+        <NavLink to="/menu">Menu</NavLink>
+        <NavLink to="/rewards">Rewards</NavLink>
+        <NavLink to="/orders">Orders</NavLink>
+        <NavLink to="/about">Our Story</NavLink>
+        <NavLink to="/contact">Contact</NavLink>
       </nav>
 
       <div className="nav-actions">
@@ -60,7 +47,7 @@ export default function Navbar({
             <span className="hide-mobile">Hi, {user} · </span>Sign out
           </button>
         ) : (
-          <button className="btn btn-outline" onClick={onSignIn}>
+          <button className="btn btn-outline" onClick={goSignIn}>
             Sign in
           </button>
         )}

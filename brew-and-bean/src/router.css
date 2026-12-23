@@ -1,0 +1,57 @@
+/* =====================================================
+   ROUTER: active menu link + "page not found" page
+   (import this before mobile.css)
+   ===================================================== */
+
+/* Desktop: underline the page you are on.
+   (On phones, mobile.css styles the active icon in the bottom bar.) */
+@media (min-width: 801px) {
+  .nav-links a.active {
+    color: var(--green);
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 8px;
+  }
+  [data-theme="dark"] .nav-links a.active { color: #3fbf8a; }
+}
+
+/* 404 page */
+.notfound {
+  min-height: 72vh;
+  display: grid;
+  place-items: center;
+  padding: 70px 6%;
+}
+.nf-card {
+  width: 100%;
+  max-width: 460px;
+  padding: 46px 30px 40px;
+  border-radius: 28px;
+  background: #fff;
+  text-align: center;
+  box-shadow: 0 20px 50px rgba(30, 57, 50, 0.12);
+}
+.nf-cup {
+  width: 84px;
+  height: 84px;
+  margin: 0 auto 10px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 2.6rem;
+  background: var(--cream);
+}
+.nf-code {
+  font-size: 3.4rem;
+  font-weight: 800;
+  line-height: 1.1;
+  color: var(--green);
+}
+.nf-card h1 { margin: 6px 0 10px; font-size: 1.5rem; color: var(--dark); }
+.nf-text { margin-bottom: 26px; color: #777; line-height: 1.6; }
+.nf-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+
+[data-theme="dark"] .nf-card { background: #16241f; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5); }
+[data-theme="dark"] .nf-code { color: #3fbf8a; }
+[data-theme="dark"] .nf-card h1 { color: #f1f6f3; }
+[data-theme="dark"] .nf-text { color: #9bb0a7; }

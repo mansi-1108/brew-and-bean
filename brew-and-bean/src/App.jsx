@@ -1,11 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from "react";
+import { Routes, Route, useLocation, useNavigate } from "react-router-dom";
 import Navbar from "./components/Navbar";
-import Hero from "./components/Hero";
-import Menu from "./components/Menu";
 import CartDrawer from "./components/CartDrawer";
-import Rewards from "./components/Rewards";
-import About from "./components/About";
-import Footer from "./components/Footer";
 import Login from "./components/Login";
 import Bill from "./components/Bill";
 import InstallBanner from "./components/InstallBanner";
@@ -13,12 +9,16 @@ import Toast from "./components/Toast";
 import OrderHistory from "./components/OrderHistory";
 import CustomizeModal from "./components/CustomizeModal";
 import CheckoutModal from "./components/CheckoutModal";
+import RouteEffects from "./components/RouteEffects";
+import Home from "./pages/Home";
+import NotFound from "./pages/NotFound";
 import useScrollReveal from "./hooks/useScrollReveal";
 import useAccount from "./hooks/useAccount";
 import useOrders from "./hooks/useOrders";
 import { summarizeOrder, TAX_RATE } from "./data/rewards";
 import { checkCoupon, applyCoupon } from "./data/coupons";
 import { MENU } from "./data/menu";
+import { isHomePath, isAuthPath } from "./routes";
 import {
   isCustomizable,
   cleanOptions,
@@ -76,8 +76,9 @@ const getInitialTheme = () => {
 };
 
 export default function App() {
-  const [view, setView] = useState("home"); // "home" | "orders" | "login"
-  const [authMode, setAuthMode] = useState("signin");
+  const location = useLocation();
+  const navigate = useNavigate();
+  const { pathname } = location;
   const { account, accountId, signIn, signOut, recordOrder } = useAccount();
   const { orders, addOrder } = useOrders(accountId);
   const [rewardId, setRewardId] = useState(""); // reward picked in the cart
@@ -94,7 +95,7 @@ export default function App() {
   const closeCustomize = useCallback(() => setCustomizing(null), []);
 
   // Sections fade up as they scroll into view (home page only)
-  useScrollReveal(view === "home");
+  useScrollReveal(isHomePath(pathname));
 
   // Show a small message that disappears after ~2 seconds
   const showToast = (message, icon = "✓") => {
@@ -281,54 +282,41 @@ export default function App() {
     );
   };
 
-  const openLogin = (mode) => {
-    setAuthMode(mode);
-    setView("login");
-    window.scrollTo(0, 0);
-  };
+  // The page the customer was on before the login page (so we can go back to it)
+  const cameFrom = location.state && location.state.from;
+  const returnTo = cameFrom && !isAuthPath(cameFrom) ? cameFrom : "/";
 
-  const goHome = () => {
-    setView("home");
-    window.scrollTo(0, 0);
-  };
+  const openLogin = (mode = "signin") =>
+    navigate(mode === "signup" ? "/signup" : "/login", {
+      state: { from: pathname },
+    });
 
-  const openOrders = () => {
-    setView("orders");
-    window.scrollTo(0, 0);
-  };
-
-  // Menu / Rewards links clicked while on the orders page
-  const goToSection = (id) => {
-    setView("home");
-    // wait for the home page to appear, then scroll
-    setTimeout(() => document.getElementById(id)?.scrollIntoView(), 50);
-  };
-
-  if (view === "login") {
+  // /login and /signup are full pages without the top menu
+  if (isAuthPath(pathname)) {
     return (
-      <Login
-        initialMode={authMode}
-        onBack={goHome}
-        onLogin={(details) => {
-          const name = signIn(details);
-          setRewardId("");
-          goHome();
-          showToast(`Welcome, ${name}!`, "👋");
-        }}
-      />
+      <>
+        <RouteEffects />
+        <Login
+          key={pathname}
+          initialMode={pathname.startsWith("/signup") ? "signup" : "signin"}
+          onBack={() => (cameFrom ? navigate(-1) : navigate("/", { replace: true }))}
+          onLogin={(details) => {
+            const name = signIn(details);
+            setRewardId("");
+            navigate(returnTo, { replace: true });
+            showToast(`Welcome, ${name}!`, "👋");
+          }}
+        />
+      </>
     );
   }
 
   return (
     <>
+      <RouteEffects />
       <Navbar
         cartCount={cartCount}
         onCartClick={() => setCartOpen(true)}
-        onSignIn={() => openLogin("signin")}
-        onHome={goHome}
-        view={view}
-        onOrders={openOrders}
-        onSection={goToSection}
         user={account?.name}
         onSignOut={() => {
           signOut();
@@ -338,27 +326,34 @@ export default function App() {
         theme={theme}
         onToggleTheme={toggleTheme}
       />
-      {view === "orders" ? (
-        <OrderHistory
-          orders={orders}
-          account={account}
-          onOpen={setBill}
-          onBrowse={() => goToSection("menu")}
-          onSignIn={() => openLogin("signin")}
+      <Routes>
+        <Route
+          path="/orders"
+          element={
+            <OrderHistory
+              orders={orders}
+              account={account}
+              onOpen={setBill}
+              onBrowse={() => navigate("/menu")}
+              onSignIn={() => openLogin("signin")}
+            />
+          }
         />
-      ) : (
-        <>
-          <Hero />
-          <Menu
-            onAdd={handleAdd}
-            favorites={favorites}
-            onToggleFav={toggleFav}
-          />
-          <Rewards account={account} onJoin={() => openLogin("signup")} />
-          <About />
-          <Footer />
-        </>
-      )}
+        {/* "/", "/menu", "/rewards", "/about" and "/contact" are all the home page */}
+        <Route
+          path="/:section?"
+          element={
+            <Home
+              account={account}
+              favorites={favorites}
+              onAdd={handleAdd}
+              onToggleFav={toggleFav}
+              onJoin={() => openLogin("signup")}
+            />
+          }
+        />
+        <Route path="*" element={<NotFound />} />
+      </Routes>
       <CartDrawer
         open={cartOpen}
         cart={cart}
