@@ -1,6 +1,8 @@
 import "./OrderHistory.css";
 import "./Checkout.css";
 import { serviceSummary } from "../data/fulfillment";
+import { useStatuses } from "../data/orderStatus";
+import StatusSteps from "./StatusSteps";
 
 const formatDate = (iso) =>
   new Date(iso).toLocaleString("en-IN", {
@@ -12,6 +14,8 @@ const formatDate = (iso) =>
   });
 
 export default function OrderHistory({ orders, account, onOpen, onBrowse, onSignIn }) {
+  const statuses = useStatuses(); // updates by itself
+
   return (
     <main className="orders">
       <h2>My Orders</h2>
@@ -55,6 +59,7 @@ export default function OrderHistory({ orders, account, onOpen, onBrowse, onSign
                   {service.icon} {service.title} · {service.detail}
                 </p>
               )}
+              <StatusSteps status={statuses[o.id]} />
               <p className="order-items">
                 {o.items.map((p) => `${p.qty} × ${p.name}`).join(", ")}
               </p>

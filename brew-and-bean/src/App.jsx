@@ -6,6 +6,8 @@ import Login from "./components/Login";
 import Bill from "./components/Bill";
 import InstallBanner from "./components/InstallBanner";
 import Toast from "./components/Toast";
+import OrderTracker from "./components/OrderTracker";
+import { setStatus } from "./data/orderStatus";
 import OrderHistory from "./components/OrderHistory";
 import CustomizeModal from "./components/CustomizeModal";
 import CheckoutModal from "./components/CheckoutModal";
@@ -282,6 +284,7 @@ export default function App() {
 
     setBill(order);
     addOrder(order);
+    setStatus(order.id, "preparing"); // starts the live tracking
     recordOrder(totals);
     setRewardId("");
     setCouponCode("");
@@ -409,6 +412,7 @@ export default function App() {
       )}
       <Bill order={bill} onClose={() => setBill(null)} />
       <InstallBanner />
+      <OrderTracker key={accountId || "guest"} orders={orders} onNotify={showToast} />
       <Toast toasts={toasts} />
     </>
   );

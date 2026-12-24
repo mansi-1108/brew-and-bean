@@ -1,5 +1,6 @@
 import { useState } from "react";
 import Overview from "../components/admin/Overview";
+import LiveOrders from "../components/admin/LiveOrders";
 import MenuManager from "../components/admin/MenuManager";
 import "./Admin.css";
 
@@ -20,7 +21,7 @@ export default function Admin({ orders }) {
   const [unlocked, setUnlocked] = useState(wasUnlocked);
   const [pin, setPin] = useState("");
   const [error, setError] = useState("");
-  const [tab, setTab] = useState("sales");
+  const [tab, setTab] = useState("live");
 
   const unlock = (e) => {
     e.preventDefault();
@@ -76,7 +77,7 @@ export default function Admin({ orders }) {
       </header>
 
       <div className="ad-tabs">
-        {[["sales", "Orders & sales"], ["menu", "Menu items"]].map(([id, label]) => (
+        {[["live", "Live orders"], ["sales", "Orders & sales"], ["menu", "Menu items"]].map(([id, label]) => (
           <button
             key={id}
             type="button"
@@ -93,7 +94,9 @@ export default function Admin({ orders }) {
         Orders and menu changes are saved in this browser only.
       </p>
 
-      {tab === "sales" ? <Overview orders={orders} /> : <MenuManager />}
+      {tab === "live" && <LiveOrders orders={orders} />}
+      {tab === "sales" && <Overview orders={orders} />}
+      {tab === "menu" && <MenuManager />}
     </main>
   );
 }

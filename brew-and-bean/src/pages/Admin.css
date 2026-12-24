@@ -96,3 +96,13 @@
   .ad-tile strong { font-size: 1.35rem; }
   .ad-items li { flex-wrap: wrap; }
 }
+
+/* ---------- Live orders ---------- */
+.ad-live { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+.ad-live section { display: grid; gap: 12px; min-width: 0; }
+.ad-live h2 { margin: 0; }
+.ad-live article p { margin: 6px 0; font-size: 0.85rem; font-weight: 700; }
+.ad-live article ul { list-style: none; margin-top: 8px; font-size: 0.9rem; line-height: 1.7; }
+.ad-live small { color: #777; }
+[data-theme="dark"] .ad-live small { color: #9bb0a7; }
+@media (max-width: 800px) { .ad-live { grid-template-columns: 1fr; } }
