@@ -1,9 +1,7 @@
 import { useState, useRef, useEffect } from "react";
-import { BESTSELLER_IDS, NON_VEG_IDS } from "../data/tags";
 
 export default function MenuCard({ item, index = 0, onAdd, isFav, onToggleFav }) {
-  const veg = !NON_VEG_IDS.includes(item.id);
-  const best = BESTSELLER_IDS.includes(item.id);
+  const { veg, best } = item;
 
   // image fade-in: the shimmer shows until the photo has loaded
   const [loaded, setLoaded] = useState(false);

@@ -27,17 +27,20 @@ export const SYRUPS = [
 
 // Drinks served without added milk (ids from menu.js):
 // Iced Americano, Cold Brew, Vanilla Sweet Cream Cold Brew
-const BLACK_DRINK_IDS = [4, 5, 6];
+export const BLACK_DRINK_IDS = [4, 5, 6];
+
+// items edited in the admin dashboard carry their own "black" setting
+const isBlack = (item) => item.black ?? BLACK_DRINK_IDS.includes(item.id);
 
 export const isCustomizable = (item) => item.cat !== "Bakery";
 
 // "No milk" is only offered for drinks that don't need milk
 export const milksFor = (item) =>
-  BLACK_DRINK_IDS.includes(item.id) ? MILKS : MILKS.filter((m) => m.id !== "none");
+  isBlack(item) ? MILKS : MILKS.filter((m) => m.id !== "none");
 
 export const defaultOptions = (item) => ({
   size: "tall",
-  milk: BLACK_DRINK_IDS.includes(item.id) ? "none" : "whole",
+  milk: isBlack(item) ? "none" : "whole",
   shot: false,
   syrup: "none",
 });

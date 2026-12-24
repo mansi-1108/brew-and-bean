@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
-import { MENU, CATEGORIES } from "../data/menu";
-import { BESTSELLER_IDS, NON_VEG_IDS } from "../data/tags";
+import { CATEGORIES } from "../data/menu";
+import { useMenu } from "../data/menuStore";
 import MenuCard from "./MenuCard";
 import MenuSkeleton from "./MenuSkeleton";
 import "./Menu.css";
@@ -28,6 +28,7 @@ const preload = (src) =>
   });
 
 export default function Menu({ onAdd, favorites, onToggleFav }) {
+  const menu = useMenu(); // includes changes from the admin dashboard
   const [active, setActive] = useState("All");
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState("default");
@@ -42,7 +43,7 @@ export default function Menu({ onAdd, favorites, onToggleFav }) {
     let cancelled = false;
     const started = Date.now();
 
-    Promise.all(MENU.map((m) => preload(m.img))).then(() => {
+    Promise.all(menu.map((m) => preload(m.img))).then(() => {
       const wait = Math.max(0, MIN_SKELETON_MS - (Date.now() - started));
       setTimeout(() => {
         imagesReady = true;
@@ -59,7 +60,7 @@ export default function Menu({ onAdd, favorites, onToggleFav }) {
   const tabs = [...CATEGORIES, FAV_TAB];
 
   // 1) tab + search + filters
-  const items = MENU.filter((m) => {
+  const items = menu.filter((m) => {
     const inTab =
       active === "All"
         ? true
@@ -73,8 +74,8 @@ export default function Menu({ onAdd, favorites, onToggleFav }) {
       m.desc.toLowerCase().includes(q) ||
       m.cat.toLowerCase().includes(q);
 
-    const passVeg = !vegOnly || !NON_VEG_IDS.includes(m.id);
-    const passBest = !bestOnly || BESTSELLER_IDS.includes(m.id);
+    const passVeg = !vegOnly || m.veg;
+    const passBest = !bestOnly || m.best;
 
     return inTab && matches && passVeg && passBest;
   });
@@ -99,7 +100,7 @@ export default function Menu({ onAdd, favorites, onToggleFav }) {
     clearFilters();
   };
 
-  const noFavsYet = active === FAV_TAB && favorites.length === 0 && !searching;
+  const noFavsYet = active === FAV_TAB && !menu.some((m) => favorites.includes(m.id)) && !searching;
 
   return (
     <section className="section" id="menu">
@@ -138,7 +139,7 @@ export default function Menu({ onAdd, favorites, onToggleFav }) {
             }`}
             onClick={() => setActive(c)}
           >
-            {c === FAV_TAB ? `♥ Favorites (${favorites.length})` : c}
+            {c === FAV_TAB ? `♥ Favorites (${menu.filter((m) => favorites.includes(m.id)).length})` : c}
           </button>
         ))}
       </div>

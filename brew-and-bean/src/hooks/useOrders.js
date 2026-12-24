@@ -3,7 +3,7 @@ import { useState, useEffect } from "react";
 // Past bills are saved in this browser only, kept separately for each member.
 const ORDERS_KEY = "brewbean_orders";
 const GUEST = "guest";
-const MAX_ORDERS = 50; // oldest bills are removed after this many
+const MAX_ORDERS = 500; // oldest bills are removed after this many
 
 const loadOrders = () => {
   try {
@@ -25,6 +25,13 @@ export default function useOrders(accountId) {
     }
   }, [allOrders]);
 
+  // show orders placed in another tab (for the admin dashboard)
+  useEffect(() => {
+    const onStorage = (e) => e.key === ORDERS_KEY && setAllOrders(loadOrders());
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, []);
+
   // newest first
   const addOrder = (order) => {
     setAllOrders((prev) => ({
@@ -33,5 +40,9 @@ export default function useOrders(accountId) {
     }));
   };
 
-  return { orders: allOrders[owner] || [], addOrder };
+  return {
+    orders: allOrders[owner] || [],
+    allOrders: Object.values(allOrders).flat(), // every customer, for admin
+    addOrder,
+  };
 }

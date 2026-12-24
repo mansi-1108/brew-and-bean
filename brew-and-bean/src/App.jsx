@@ -13,12 +13,13 @@ import RouteEffects from "./components/RouteEffects";
 import Home from "./pages/Home";
 import NotFound from "./pages/NotFound";
 import Stores from "./pages/Stores";
+import Admin from "./pages/Admin";
 import useScrollReveal from "./hooks/useScrollReveal";
 import useAccount from "./hooks/useAccount";
 import useOrders from "./hooks/useOrders";
 import { summarizeOrder, TAX_RATE } from "./data/rewards";
 import { checkCoupon, applyCoupon } from "./data/coupons";
-import { MENU } from "./data/menu";
+import { getMenu, useMenu } from "./data/menuStore";
 import { isHomePath, isAuthPath } from "./routes";
 import {
   isCustomizable,
@@ -32,13 +33,13 @@ const FAV_KEY = "brewbean_favs";
 const THEME_KEY = "brewbean_theme";
 
 // Cart: only id, qty and choices are stored.
-// Name, image and price are worked out again from MENU and options.js
+// Name, image and price are worked out again from the menu and options.js
 const loadCart = () => {
   try {
     const saved = JSON.parse(localStorage.getItem(CART_KEY)) || [];
     return saved
       .map((s) => {
-        const item = MENU.find((m) => m.id === s.id);
+        const item = getMenu().find((m) => m.id === s.id);
         const qty = Number(s.qty);
         return item && qty > 0
           ? makeLine(item, cleanOptions(item, s.options), qty)
@@ -55,7 +56,7 @@ const loadFavs = () => {
   try {
     const saved = JSON.parse(localStorage.getItem(FAV_KEY));
     return Array.isArray(saved)
-      ? saved.filter((id) => MENU.some((m) => m.id === id))
+      ? saved.filter((id) => getMenu().some((m) => m.id === id))
       : [];
   } catch {
     return [];
@@ -81,7 +82,7 @@ export default function App() {
   const navigate = useNavigate();
   const { pathname } = location;
   const { account, accountId, signIn, signOut, recordOrder } = useAccount();
-  const { orders, addOrder } = useOrders(accountId);
+  const { orders, allOrders, addOrder } = useOrders(accountId);
   const [rewardId, setRewardId] = useState(""); // reward picked in the cart
   const [couponCode, setCouponCode] = useState(""); // coupon typed at checkout
   const [cart, setCart] = useState(loadCart);
@@ -128,6 +129,18 @@ export default function App() {
       next === "dark" ? "🌙" : "☀️"
     );
   };
+
+  // When the menu is edited: update prices and names in the cart,
+  // and remove items that are no longer on the menu
+  const menu = useMenu();
+  useEffect(() => {
+    setCart((prev) =>
+      prev.flatMap((p) => {
+        const item = menu.find((m) => m.id === p.id);
+        return item ? [makeLine(item, cleanOptions(item, p.options), p.qty)] : [];
+      })
+    );
+  }, [menu]);
 
   // Save the cart every time it changes
   useEffect(() => {
@@ -341,6 +354,7 @@ export default function App() {
           }
         />
         <Route path="/stores" element={<Stores />} />
+        <Route path="/admin" element={<Admin orders={allOrders} />} />
         {/* "/", "/menu", "/rewards", "/about" and "/contact" are all the home page */}
         <Route
           path="/:section?"

@@ -7,6 +7,7 @@
 //   /contact     home page, scrolled to the footer
 //   /orders      My Orders
 //   /stores      store locator (map)
+//   /admin       admin dashboard
 //   /login       sign in
 //   /signup      create account
 //   anything else -> "page not found"
@@ -45,6 +46,7 @@ const TITLES = {
   "/contact": "Contact | Brew & Bean",
   "/orders": "My Orders | Brew & Bean",
   "/stores": "Our Stores | Brew & Bean",
+  "/admin": "Admin | Brew & Bean",
   "/login": "Sign in | Brew & Bean",
   "/signup": "Create account | Brew & Bean",
 };

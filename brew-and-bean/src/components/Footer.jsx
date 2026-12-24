@@ -89,6 +89,7 @@ export default function Footer() {
         <div className="legal">
           <a href="#">Privacy</a>
           <a href="#">Terms</a>
+          <Link to="/admin">Admin</Link>
         </div>
         <a
           href="#top"
